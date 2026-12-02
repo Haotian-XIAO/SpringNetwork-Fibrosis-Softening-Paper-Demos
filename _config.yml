@@ -1,4 +1,4 @@
-title: "[AUTHORS] ([YEAR]). [TITLE]. In preparation."
+title: "A spring model of pulmonary fibrosis"
 author: "[AUTHORS]"
 only_build_toc_files: true
 
@@ -13,6 +13,14 @@ parse:
 html:
   use_repository_button: true
   use_issues_button: false
+
+sphinx:
+  config:
+    myst_heading_anchors: 2
+    html_static_path:
+      - media
+    html_css_files:
+      - book.css
 
 repository:
   url: https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos

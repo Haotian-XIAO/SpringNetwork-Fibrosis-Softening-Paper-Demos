@@ -1,7 +1,10 @@
 format: jb-book
 root: index
 chapters:
+  - file: remodelling
+  - file: figure-1
   - file: demos/Fig1
+    title: Figure 1 notebook
   - file: demos/Fig2
   - file: demos/Fig3
   - file: demos/Fig5

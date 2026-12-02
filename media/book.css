@@ -1,0 +1,72 @@
+html[data-theme] {
+  --book-accent: #315879;
+  --pst-color-primary: var(--book-accent);
+  --pst-color-accent: var(--book-accent);
+  --pst-color-heading: var(--book-accent);
+  --pst-color-link: var(--book-accent);
+  --pst-color-link-hover: var(--book-accent);
+}
+
+html[data-theme="dark"] {
+  --book-accent: #9bbcd8;
+}
+
+.bd-content p a,
+.bd-content li a,
+.bd-content td a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a:focus-visible,
+button:focus-visible,
+.remodelling-players .btn:focus-visible,
+summary:focus-visible,
+video:focus-visible {
+  outline: 3px solid var(--book-accent);
+  outline-offset: 3px;
+}
+
+.figure-one-preview {
+  max-width: 32rem;
+}
+
+.figure-one-preview img,
+.model-schematic img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 0.75rem;
+}
+
+figure.model-schematic {
+  max-width: 23rem;
+}
+
+.model-schematic figcaption {
+  text-align: center;
+}
+
+@media (min-width: 992px) {
+  .model-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: 1.5rem;
+  }
+
+  .remodelling-example {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.46fr);
+    gap: 1.25rem;
+  }
+
+  .remodelling-example > p {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .remodelling-example > div {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}

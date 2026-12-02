@@ -1,10 +1,16 @@
-# [AUTHORS] ([YEAR]). [TITLE]. In preparation.
+# A spring model of pulmonary fibrosis
 
-These demos regenerate the model figures and boundary-condition comparison for a paper on transient softening of fibroblastic foci in a spring-network model of pulmonary fibrosis.
+Alveoli are tiny air sacs in the lung. In this two-dimensional model, each hexagon represents one alveolus. Springs represent the walls between air spaces. The model uses stiffer springs to represent local stiffening in pulmonary fibrosis.
 
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos/main?urlpath=lab/tree/demos) · [Jupyter Book](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/)
+The demos compare runs with and without temporary softening in some springs. Explore how the air spaces change size and how the loads on their walls change.
+
+- [Watch remodelling](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/remodelling.html#videos) across four softening strengths.
+- [Browse the figures](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/figure-1.html), starting with the paired runs in Figure 1.
+- [Run the notebooks](#notebooks) to regenerate the figures and table.
 
 ## Notebooks
+
+Read the notebooks in [Jupyter Book](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/), [run them on Binder](https://mybinder.org/v2/gh/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos/main?urlpath=lab/tree/demos) or follow the [local setup](#run-locally).
 
 Each notebook is independent and writes to `demos/<notebook name>/`. The table gives measured wall times for the default settings on macOS arm64 with Python 3.12.2, including IPython startup.
 
@@ -83,3 +89,7 @@ done
 - `data/statistics/` contains the production CSVs for both boundary conditions. The CSVs total 27,793,653 bytes.
 - `data/snapshots/` contains the selected spatial snapshots for seed 1001 at 75% softening, the common fibrosis mask, the undeformed coordinates and the production colour limits. These files total 3,684,098 bytes.
 - The full raw snapshot archive (about 8.5 GB) is planned for Zenodo. DOI to be added as `[ZENODO DOI]`. Keep the `pilot_m*_n100` and `cf_m*_n100` folders under `experiment_results/` when extracting the archive.
+
+## Citation
+
+[AUTHORS] ([YEAR]). [TITLE]. In preparation.

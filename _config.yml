@@ -1,0 +1,24 @@
+title: "[AUTHORS] ([YEAR]). [TITLE]. In preparation."
+author: "[AUTHORS]"
+only_build_toc_files: true
+
+execute:
+  execute_notebooks: "off"
+
+parse:
+  myst_enable_extensions:
+    - amsmath
+    - dollarmath
+
+html:
+  use_repository_button: true
+  use_issues_button: false
+
+repository:
+  url: https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos
+  path_to_book: .
+  branch: main
+
+launch_buttons:
+  notebook_interface: jupyterlab
+  binderhub_url: https://mybinder.org

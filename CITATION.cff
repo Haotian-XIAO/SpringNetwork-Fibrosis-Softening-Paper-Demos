@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use these demos, please cite them as below."
+authors:
+  - family-names: Xiao
+    given-names: Haotian
+    orcid: https://orcid.org/0009-0008-6186-524X
+  # Add the other authors when the author list is confirmed.
+title: "SpringNetwork-Fibrosis-Softening paper demos"
+url: https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos

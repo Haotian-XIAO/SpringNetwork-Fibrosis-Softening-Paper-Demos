@@ -1,0 +1,12 @@
+# Python 3.12.2. NumPy's version matters for the model regression fingerprints.
+numpy==1.26.4
+pandas==2.2.2
+matplotlib==3.8.4
+scipy==1.13.1
+hexalattice==1.3.0
+pillow==10.3.0
+ipykernel==6.28.0
+jupyterlab==4.0.11
+notebook==7.0.8
+nbconvert==7.10.0
+nbformat==5.9.2

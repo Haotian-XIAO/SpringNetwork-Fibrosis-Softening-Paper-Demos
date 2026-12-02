@@ -1,0 +1,9 @@
+format: jb-book
+root: index
+chapters:
+  - file: demos/Fig1
+  - file: demos/Fig2
+  - file: demos/Fig3
+  - file: demos/Fig5
+  - file: demos/Fig6
+  - file: demos/Table2

@@ -7,9 +7,10 @@
   const find = (selector) => root.querySelector(selector);
   const status = find("[data-viewer-status]");
   status.textContent = "Loading the paired snapshots…";
-  const assetUrl = new URL("seed-1001-v1.json", document.currentScript.src);
+  const assetUrl = new URL("seed-1001-v2.json", document.currentScript.src);
   const classColours = ["#76b4d7", "#9acdb6", "#eda777"];
   const stressColours = ["#c6e6ef", "#7fc0d8", "#3f8fbf", "#1f5a9c", "#0b2a63"];
+  const strainColours = ["#fff1c8", "#f7ba71", "#cb7545", "#863947", "#441c43"];
   const zoomLevels = [100, 150, 200];
   const svgNS = "http://www.w3.org/2000/svg";
 
@@ -21,15 +22,21 @@
 
   async function load() {
     const header = await (await fetchAsset(assetUrl)).json();
-    const buffer = await (await fetchAsset(new URL(header.binary, assetUrl))).arrayBuffer();
+    const compressed = await (await fetchAsset(new URL(header.binary, assetUrl))).blob();
+    if (compressed.size !== header.compressedByteLength) throw new Error("Incomplete tracking export.");
+    const stream = compressed.stream().pipeThrough(new DecompressionStream("gzip"));
+    const buffer = await new Response(stream).arrayBuffer();
     start(trackingData.decode(header, buffer));
     status.hidden = true;
   }
 
   function start(data) {
-    const { header, cellNodes, edgeNodes, frames } = data;
+    const { header, cellNodes, edgeNodes, fibroticMask, frames } = data;
     const regions = [new Set(), new Set(), new Set()];
-    const near = neighbours(cellNodes);
+    const near = trackingData.neighbours(cellNodes);
+    const startClasses = frames[0][0].classes;
+    const fibroticEdges = Array.from({ length: header.counts.edges }, (_, i) => i)
+      .filter(i => trackingData.isInitiallyFibrotic(fibroticMask, i));
     const panes = [...root.querySelectorAll("canvas")].map((canvas, branch) => ({
       canvas,
       branch,
@@ -42,9 +49,14 @@
     const slider = find("#tracking-phase");
     const phaseOutput = find('output[for="tracking-phase"]');
     const play = find("[data-play]");
+    const speed = find("[data-speed]");
     const colour = find("[data-colour]");
     const classChoice = find("[data-start-class]");
     const boxSelect = find("[data-box-select]");
+    const patchSelect = find("[data-patch-select]");
+    const growRing = find("[data-grow-ring]");
+    const fibrotic = find("[data-fibrotic]");
+    const difference = find("[data-difference]");
     const zoomOut = find("[data-zoom-out]");
     const zoomIn = find("[data-zoom-in]");
     const clearRegion = find("[data-clear-region]");
@@ -57,16 +69,27 @@
     let zoomIndex = 0;
     let sceneVersion = 0;
     let playing = null;
+    let differenceMode = false;
+    let showFibrotic = false;
     let series;
+    let plotSeries;
 
-    const stressPalette = interpolateColours(stressColours);
-    const [stressLow, stressHigh] = header.stressLimits;
+    const mechanics = {
+      stress: {
+        field: "stresses", label: "Mean wall stress per cell (model units)",
+        colours: stressColours, palette: interpolateColours(stressColours),
+        limits: header.stressLimits, transform: Math.sqrt,
+      },
+      strain: {
+        field: "strains", label: "Mean wall strain per cell",
+        colours: strainColours, palette: interpolateColours(strainColours),
+        limits: header.strainLimits, transform: unit => unit,
+      },
+    };
     [...root.querySelectorAll("[data-class-legend] .tracking-swatch")].forEach((swatch, i) => {
       swatch.style.setProperty("--class-colour", classColours[i]);
     });
-    find(".tracking-gradient").style.background = `linear-gradient(to right, ${stressColours.join(", ")})`;
-    find("[data-stress-low]").textContent = `≤ ${number(stressLow)}`;
-    find("[data-stress-high]").textContent = `≥ ${number(stressHigh)}`;
+    slider.max = header.phases.length - 1;
 
     function invalidate() {
       sceneVersion++;
@@ -90,20 +113,52 @@
       play.textContent = "Play";
     }
 
+    function startPlayback() {
+      const end = header.phases.length - 1;
+      if (phaseIndex === end) setPhase(0);
+      play.textContent = "Pause";
+      playing = window.setInterval(() => {
+        setPhase(phaseIndex + 1);
+        if (phaseIndex === end) stopPlayback();
+      }, 1000 * Number(speed.value) / end);
+    }
+
     function updateRegionControls() {
       regions.forEach((region, i) => { counts[i].textContent = `(${region.size})`; });
       clearRegion.disabled = !regions[activeRegion].size;
+      growRing.disabled = clearRegion.disabled;
       clearAll.disabled = !regions.some(region => region.size);
+    }
+
+    function updatePlots() {
+      plotSeries = differenceMode ? series.map(region => region && [trackingData.differenceSeries(region)]) : series;
+      charts.forEach(buildChart);
     }
 
     function updateSelection(message) {
       series = regions.map(region => trackingData.summarizeRegion(data, region));
       updateRegionControls();
-      charts.forEach(buildChart);
+      updatePlots();
       invalidate();
       if (message) {
         const count = regions[activeRegion].size;
         selectionStatus.textContent = `${message} Region ${activeRegion + 1} has ${count} ${count === 1 ? "cell" : "cells"}.`;
+      }
+    }
+
+    function addCells(ids, source) {
+      const selected = regions[activeRegion];
+      const before = selected.size;
+      for (const id of ids) selected.add(id);
+      const added = selected.size - before;
+      updateSelection(`Added ${added} ${added === 1 ? "cell" : "cells"} ${source}.`);
+    }
+
+    function selectCell(id) {
+      if (patchSelect.getAttribute("aria-pressed") === "true") {
+        addCells(trackingData.connectedPatch(near, startClasses, id), "from the connected patch");
+      } else {
+        toggleCell(id);
       }
     }
 
@@ -190,11 +245,13 @@
       ctx.fillStyle = "#f3f6f9";
       ctx.fillRect(0, 0, geometry.width + 1, geometry.height + 1);
       ctx.lineJoin = "round";
+      const mode = mechanics[colour.value];
+      const values = mode && frame[mode.field];
+      const [low, high] = mode?.limits ?? [];
       for (let id = 0; id < header.counts.cells; id++) {
-        if (colour.value === "stress") {
-          const t = (frame.stresses[id] - stressLow) / (stressHigh - stressLow);
-          const unit = Math.sqrt(Math.min(1, Math.max(0, t)));
-          ctx.fillStyle = stressPalette[Math.round(255 * unit)];
+        if (mode) {
+          const unit = Math.min(1, Math.max(0, (values[id] - low) / (high - low)));
+          ctx.fillStyle = mode.palette[Math.round(255 * mode.transform(unit))];
         } else {
           ctx.fillStyle = classColours[frame.classes[id]];
         }
@@ -202,16 +259,30 @@
         traceCell(ctx, geometry, id);
         ctx.fill();
       }
-      ctx.beginPath();
-      for (let i = 0; i < edgeNodes.length; i += 2) {
-        const a = 2 * edgeNodes[i];
-        const b = 2 * edgeNodes[i + 1];
+      function traceEdge(edge) {
+        const a = 2 * edgeNodes[2 * edge];
+        const b = 2 * edgeNodes[2 * edge + 1];
         ctx.moveTo(geometry.points[a], geometry.points[a + 1]);
         ctx.lineTo(geometry.points[b], geometry.points[b + 1]);
       }
+      ctx.beginPath();
+      for (let i = 0; i < header.counts.edges; i++) traceEdge(i);
       ctx.strokeStyle = "rgba(25, 50, 67, 0.48)";
       ctx.lineWidth = 0.65;
       ctx.stroke();
+
+      if (showFibrotic) {
+        ctx.beginPath();
+        fibroticEdges.forEach(traceEdge);
+        ctx.setLineDash([2.5, 1.5]);
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.strokeStyle = "#282232";
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       const outlineColours = ["#963c86", "#986016", "#007b80"];
       const selectedIds = new Set(regions.flatMap(region => [...region]));
@@ -304,14 +375,13 @@
     function addBox(pane, gesture) {
       const [left, top, right, bottom] = box(gesture);
       const { centres } = project(pane);
-      const selected = regions[activeRegion];
-      const before = selected.size;
+      const ids = [];
       for (let id = 0; id < header.counts.cells; id++) {
         const x = centres[2 * id];
         const y = centres[2 * id + 1];
-        if (left <= x && x <= right && top <= y && y <= bottom) selected.add(id);
+        if (left <= x && x <= right && top <= y && y <= bottom) ids.push(id);
       }
-      updateSelection(`Added ${selected.size - before} cells inside the box.`);
+      addCells(ids, "inside the box");
     }
 
     function bindPane(pane) {
@@ -356,7 +426,7 @@
           const id = cellAt(project(pane), gesture.end.x, gesture.end.y);
           if (id !== null) {
             pane.keyboardCell = id;
-            toggleCell(id);
+            selectCell(id);
           }
         }
         queuePaint(pane);
@@ -402,7 +472,8 @@
           const selected = regions[activeRegion].has(pane.keyboardCell);
           selectionStatus.textContent = `Cell ${pane.keyboardCell + 1} ${selected ? "in" : "outside"} region ${activeRegion + 1}.`;
         } else if (!event.repeat) {
-          toggleCell(pane.keyboardCell);
+          if (event.key === "Enter") selectCell(pane.keyboardCell);
+          else toggleCell(pane.keyboardCell);
         }
         focusCell();
       });
@@ -412,22 +483,27 @@
       const { svg, metric } = chart;
       chart.width = svg.clientWidth;
       const width = Math.max(220, chart.width);
-      const x0 = 49;
+      const x0 = 55;
       const x1 = width - 17;
       const y0 = 13;
       const y1 = 124;
       const last = header.phases.at(-1);
       const x = phase => x0 + (x1 - x0) * phase / last;
-      const values = series.filter(Boolean).flatMap(region => region.flat(1).map(row => row[metric]));
-      const ticks = axisTicks(metric, values);
+      const values = plotSeries.filter(Boolean).flatMap(region => region.flat().map(row => row[metric]));
+      const ticks = axisTicks(metric, values, differenceMode);
       const y = value => y1 - (y1 - y0) * (value - ticks[0]) / (ticks.at(-1) - ticks[0]);
       svg.setAttribute("viewBox", `0 0 ${width} 167`);
-      chart.description = svgElement("desc");
+      const descriptionId = `tracking-${metric}-description`;
+      chart.description = svgElement("desc", { id: descriptionId });
+      svg.setAttribute("aria-describedby", descriptionId);
       svg.replaceChildren(chart.description);
       for (const value of ticks) {
         svg.append(svgElement("line", { x1: x0, x2: x1, y1: y(value), y2: y(value), class: "gridline" }));
-        const label = metric === "contracted" ? `${Math.round(100 * value)}%` : number(value);
+        const label = chartValue(metric, value, differenceMode);
         svg.append(svgElement("text", { x: x0 - 6, y: y(value), dy: "0.33em", "text-anchor": "end" }, label));
+      }
+      if (differenceMode) {
+        svg.append(svgElement("line", { x1: x0, x2: x1, y1: y(0), y2: y(0), class: "zero-line" }));
       }
       for (const phase of [0, 150, 300, 450, last]) {
         svg.append(svgElement("text", { x: x(phase), y: 142, "text-anchor": "middle" }, phase));
@@ -440,12 +516,12 @@
         svg.append(svgElement("text", { x: (x0 + x1) / 2, y: 62, "text-anchor": "middle" },
           "Select cells to plot a region."));
       }
-      series.forEach((region, i) => {
+      plotSeries.forEach((region, i) => {
         if (!region) return;
         region.forEach((branch, branchIndex) => {
           const points = branch.map((row, j) => `${x(header.phases[j])},${y(row[metric])}`);
           const line = svgElement("polyline", { points: points.join(" "), class: `curve region-${i + 1}` });
-          if (branchIndex === 0) line.setAttribute("stroke-dasharray", "5 4");
+          if (!differenceMode && branchIndex === 0) line.setAttribute("stroke-dasharray", "5 4");
           svg.append(line);
         });
       });
@@ -455,37 +531,42 @@
     function updateCursor(chart) {
       const phase = header.phases[phaseIndex];
       for (const end of ["x1", "x2"]) chart.cursor.setAttribute(end, chart.x(phase));
-      const format = chart.metric === "contracted" ? value => `${number(100 * value)}%` : number;
-      const text = series.flatMap((region, i) => {
+      const text = plotSeries.flatMap((region, i) => {
         if (!region) return [];
-        const [without, withSoftening] = region.map(branch => format(branch[phaseIndex][chart.metric]));
+        const [without, withSoftening] = region.map(branch =>
+          chartValue(chart.metric, branch[phaseIndex][chart.metric], differenceMode));
+        if (differenceMode) return [`Region ${i + 1}, ${without} with softening minus without softening.`];
         return [`Region ${i + 1}, ${withSoftening} with softening and ${without} without softening.`];
       });
       chart.description.textContent = `Phase ${phase}. ${text.join(" ") || "Select cells to plot a region."}`;
     }
 
     play.addEventListener("click", () => {
-      if (playing !== null) {
-        stopPlayback();
-        return;
-      }
-      const end = header.phases.length - 1;
-      if (phaseIndex === end) setPhase(0);
-      play.textContent = "Pause";
-      playing = window.setInterval(() => {
-        setPhase(phaseIndex + 1);
-        if (phaseIndex === end) stopPlayback();
-      }, 250);
+      if (playing === null) startPlayback();
+      else stopPlayback();
+    });
+    speed.addEventListener("change", () => {
+      if (playing === null) return;
+      stopPlayback();
+      startPlayback();
     });
     slider.addEventListener("input", () => {
       stopPlayback();
       setPhase(Number(slider.value));
     });
-    colour.addEventListener("change", () => {
-      find("[data-class-legend]").hidden = colour.value !== "class";
-      find("[data-stress-legend]").hidden = colour.value !== "stress";
+    function updateColour() {
+      const mode = mechanics[colour.value];
+      find("[data-class-legend]").hidden = Boolean(mode);
+      find("[data-mechanics-legend]").hidden = !mode;
+      if (mode) {
+        find("[data-scale-label]").textContent = mode.label;
+        find(".tracking-gradient").style.background = `linear-gradient(to right, ${mode.colours.join(", ")})`;
+        find("[data-scale-low]").textContent = `≤ ${number(mode.limits[0])}`;
+        find("[data-scale-high]").textContent = `≥ ${number(mode.limits[1])}`;
+      }
       invalidate();
-    });
+    }
+    colour.addEventListener("change", updateColour);
     for (const input of regionInputs) {
       input.addEventListener("change", () => {
         activeRegion = Number(input.value);
@@ -493,10 +574,38 @@
       });
     }
     find("[data-add-class]").addEventListener("click", () => {
-      const selected = regions[activeRegion];
-      const before = selected.size;
-      for (const id of trackingData.phaseZeroCells(data, Number(classChoice.value))) selected.add(id);
-      updateSelection(`Added ${selected.size - before} cells from the phase-0 class.`);
+      addCells(trackingData.phaseZeroCells(data, Number(classChoice.value)), "from the phase-0 class");
+    });
+    patchSelect.addEventListener("click", () => {
+      patchSelect.setAttribute("aria-pressed", patchSelect.getAttribute("aria-pressed") === "false");
+    });
+    growRing.addEventListener("click", () => {
+      addCells(trackingData.growRing(near, regions[activeRegion]), "by growing one ring");
+    });
+    fibrotic.addEventListener("click", () => {
+      showFibrotic = !showFibrotic;
+      fibrotic.setAttribute("aria-pressed", showFibrotic);
+      invalidate();
+    });
+    difference.addEventListener("click", () => {
+      differenceMode = !differenceMode;
+      difference.setAttribute("aria-pressed", differenceMode);
+      find("[data-branch-legend]").hidden = differenceMode;
+      find("[data-difference-label]").hidden = !differenceMode;
+      find("#tracking-fraction").textContent = differenceMode ?
+        "Contracted fraction (percentage points)" : "Contracted fraction (%)";
+      updatePlots();
+    });
+    find("[data-download]").addEventListener("click", () => {
+      const csv = trackingData.toCsv(header, regions, series);
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `seed-${header.seed}-regions-v${header.version}.csv`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     clearRegion.addEventListener("click", () => {
       regions[activeRegion].clear();
@@ -530,26 +639,7 @@
     setZoom(0);
     updateSelection();
     setPhase(0);
-  }
-
-  function neighbours(cellNodes) {
-    const owners = new Map();
-    const adjacent = Array.from({ length: cellNodes.length / 6 }, () => []);
-    for (let id = 0; id < adjacent.length; id++) {
-      for (let j = 0; j < 6; j++) {
-        const a = cellNodes[6 * id + j];
-        const b = cellNodes[6 * id + (j + 1) % 6];
-        const key = Math.min(a, b) * 65536 + Math.max(a, b);
-        if (owners.has(key)) {
-          const other = owners.get(key);
-          adjacent[other].push(id);
-          adjacent[id].push(other);
-        } else {
-          owners.set(key, id);
-        }
-      }
-    }
-    return adjacent;
+    updateColour();
   }
 
   function nearestCell(centres, x, y) {
@@ -590,9 +680,10 @@
     });
   }
 
-  function axisTicks(metric, values) {
-    if (metric === "contracted") return [0, 0.25, 0.5, 0.75, 1];
-    if (!values.length) return metric === "area" ? [0, 0.25, 0.5, 0.75, 1] : [0, 25, 50, 75, 100];
+  function axisTicks(metric, values, differenceMode) {
+    if (metric === "contracted" && !differenceMode) return [0, 0.25, 0.5, 0.75, 1];
+    if (differenceMode) values = [...values, 0];
+    if (!values.length) return metric === "stress" ? [0, 25, 50, 75, 100] : [0, 0.25, 0.5, 0.75, 1];
     const low = Math.min(...values);
     const high = Math.max(...values);
     const span = (high - low) || Math.abs(low) / 5 || 1;
@@ -601,6 +692,12 @@
     const first = Math.floor((high === low ? low - span / 2 : low) / step);
     const last = Math.ceil((high === low ? high + span / 2 : high) / step);
     return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step);
+  }
+
+  function chartValue(metric, value, differenceMode) {
+    const unit = metric === "contracted" ? (differenceMode ? " pp" : "%") : "";
+    const scaled = metric === "contracted" ? value * 100 : value;
+    return `${differenceMode && value > 0 ? "+" : ""}${number(scaled)}${unit}`;
   }
 
   function number(value) {

@@ -1,0 +1,332 @@
+.tracking {
+  --tracking-surface: var(--pst-color-surface, #f6f8fa);
+  --tracking-border: var(--pst-color-border, #dce2e8);
+  --tracking-text: var(--pst-color-text-base, #253549);
+  --tracking-muted: var(--pst-color-text-muted, #4f5d6e);
+  --tracking-accent: var(--book-accent, #315879);
+  --tracking-region-1: #963c86;
+  --tracking-region-2: #986016;
+  --tracking-region-3: #007b80;
+  --tracking-zoom: 100%;
+  margin-block: 1.5rem 2rem;
+  container-type: inline-size;
+}
+
+html[data-theme="dark"] .tracking {
+  --tracking-region-1: #e58bcb;
+  --tracking-region-2: #efbf63;
+  --tracking-region-3: #57c9ca;
+}
+
+.tracking [hidden] {
+  display: none !important;
+}
+
+.tracking-controls,
+.tracking-pane,
+.tracking-chart {
+  border: 1px solid var(--tracking-border);
+  border-radius: 0.6rem;
+}
+
+.tracking-controls {
+  background: var(--tracking-surface);
+  padding: 0.8rem;
+}
+
+.tracking-row,
+.tracking-field,
+.tracking-region,
+.tracking-legend,
+.tracking-legend li,
+.tracking-map-tools,
+.tracking-plots-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tracking-row,
+.tracking-legend,
+.tracking-map-tools,
+.tracking-plots-heading {
+  flex-wrap: wrap;
+}
+
+.tracking-field {
+  flex-wrap: wrap;
+  margin: 0;
+  font-weight: 600;
+}
+
+.tracking button,
+.tracking select,
+.tracking-region {
+  min-height: 2.45rem;
+  padding: 0.32rem 0.58rem;
+  border: 1px solid var(--tracking-border);
+  border-radius: 0.35rem;
+  background: var(--pst-color-background, #fff);
+  color: var(--tracking-text);
+  font-size: 0.9rem;
+}
+
+.tracking button,
+.tracking-region {
+  cursor: pointer;
+}
+
+.tracking button:hover:not(:disabled),
+.tracking button[aria-pressed="true"] {
+  border-color: var(--tracking-accent);
+  color: var(--tracking-accent);
+}
+
+.tracking button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--tracking-accent);
+}
+
+.tracking button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.tracking :is(input, select, button):focus-visible {
+  outline: 2px solid var(--tracking-accent);
+  outline-offset: 2px;
+}
+
+.tracking-phase {
+  flex: 1 1 9rem;
+  min-width: 6rem;
+}
+
+.tracking-phase label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tracking output {
+  font-variant-numeric: tabular-nums;
+}
+
+.tracking input[type="range"] {
+  display: block;
+  width: 100%;
+  min-height: 1.4rem;
+  accent-color: var(--tracking-accent);
+}
+
+.tracking-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.75rem;
+}
+
+.tracking-regions legend {
+  margin-bottom: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tracking-region {
+  margin: 0;
+}
+
+.tracking-region:has(:checked) {
+  border-color: var(--region-colour);
+  box-shadow: inset 0 0 0 1px var(--region-colour);
+}
+
+.tracking-region input {
+  accent-color: var(--region-colour);
+}
+
+.tracking .region-1 { --region-colour: var(--tracking-region-1); }
+.tracking .region-2 { --region-colour: var(--tracking-region-2); }
+.tracking .region-3 { --region-colour: var(--tracking-region-3); }
+
+.tracking .tracking-legend {
+  padding: 0;
+  margin: 0;
+  gap: 0.25rem 0.85rem;
+  list-style: none;
+  font-size: 0.87rem;
+}
+
+.tracking-swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid rgba(15, 29, 48, 0.28);
+  border-radius: 0.18rem;
+  background: var(--region-colour, var(--class-colour));
+}
+
+.tracking-map-tools {
+  justify-content: space-between;
+  margin-block: 0.9rem 0.6rem;
+}
+
+.tracking-map-tools output {
+  font-size: 0.87rem;
+}
+
+.tracking-stress-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 15.5rem);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.tracking-stress-legend > :last-child {
+  text-align: right;
+}
+
+.tracking-stress-legend > :first-child,
+.tracking-gradient {
+  grid-column: 1 / -1;
+}
+
+.tracking-gradient {
+  height: 0.55rem;
+  border-radius: 0.2rem;
+}
+
+.tracking-panes,
+.tracking-chart-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@container (min-width: 31rem) {
+  .tracking-panes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.tracking-pane {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tracking-pane h2,
+.tracking-plots h2,
+.tracking-chart h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tracking-pane h2 {
+  padding: 0.65rem 0.8rem;
+  background: var(--tracking-surface);
+}
+
+.tracking-scroll {
+  aspect-ratio: 3 / 4;
+  overflow: auto;
+  background: #f3f6f9;
+}
+
+.tracking canvas {
+  display: block;
+  width: var(--tracking-zoom);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  cursor: crosshair;
+  touch-action: auto;
+  user-select: none;
+}
+
+.tracking.is-box-selecting canvas {
+  touch-action: none;
+}
+
+.tracking canvas:focus-visible {
+  outline: 3px solid #315879;
+  outline-offset: -3px;
+}
+
+.tracking-plots {
+  margin-block-start: 1.35rem;
+}
+
+.tracking-plots-heading {
+  justify-content: space-between;
+  margin-block-end: 0.6rem;
+}
+
+.tracking-line {
+  width: 1.5rem;
+  border-top: 2px solid currentColor;
+}
+
+.tracking-dashed {
+  border-top-style: dashed;
+}
+
+@container (min-width: 42rem) {
+  .tracking-chart-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tracking-chart h3 { min-height: 2lh; }
+}
+
+.tracking-chart {
+  min-width: 0;
+  padding: 0.65rem 0.45rem 0.25rem;
+}
+
+.tracking-chart h3 {
+  margin-inline: 0.35rem;
+}
+
+.tracking-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 15rem;
+  overflow: visible;
+  color: var(--tracking-muted);
+  font-size: 13px;
+}
+
+.tracking-chart text {
+  fill: currentColor;
+}
+
+.tracking-chart .gridline {
+  stroke: var(--tracking-border);
+}
+
+.tracking-chart .curve {
+  fill: none;
+  stroke: var(--region-colour);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tracking-chart .cursor {
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.tracking-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .tracking button,
+  .tracking select,
+  .tracking-region {
+    min-height: 44px;
+  }
+}

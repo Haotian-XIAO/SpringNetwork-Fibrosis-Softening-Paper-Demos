@@ -7,6 +7,7 @@ Alveoli are tiny air sacs in the lung. In this two-dimensional model, each hexag
 The demos compare runs with and without temporary softening in some springs. Explore how the air spaces change size and how the loads on their walls change.
 
 - [Watch remodelling](remodelling.md#videos) across four softening strengths.
+- [Explore regions](tracking.md) in the paired runs at 75% softening.
 - [Browse the figures](figure-1.md), starting with the paired runs in Figure 1.
 - [Run the notebooks](#run-the-notebooks) to regenerate the figures and table.
 ```

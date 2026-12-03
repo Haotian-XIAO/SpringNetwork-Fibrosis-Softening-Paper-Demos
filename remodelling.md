@@ -4,6 +4,8 @@ These videos show model outputs for one seed under fixed boundaries, at 5%, 25%,
 
 The columns show the paired runs without softening (left) and with softening (right). The top row groups air spaces by size. The middle row shows wall stress and the bottom row shows how much the walls stretch. Both runs in each video use the same stress and strain colour scales. The phase counter runs from 0 to 600 in steps of 25.
 
+[Explore regions](tracking.md) to track individual air spaces through both runs at 75% softening.
+
 ## Videos
 
 Open a softening strength to see its phase-600 still and play or download the video.

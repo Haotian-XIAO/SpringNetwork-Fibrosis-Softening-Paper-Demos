@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">
+  <title>Three alveoli with a stiff wall and a softened wall</title>
+  <style>
+    .wall { stroke: #315879; }
+    .soft { stroke: #178a80; }
+    @media (prefers-color-scheme: dark) {
+      .wall { stroke: #9bbcd8; }
+      .soft { stroke: #63d0c4; }
+    }
+  </style>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path class="wall" stroke-width="4" d="M7 29 19 8H43L55 29H79L91 50 79 71H55L43 92H19L7 71 19 50Z M19 50H43"/>
+    <path class="wall" stroke-width="8" d="M43 50 55 29"/>
+    <path class="soft" stroke-width="5" d="M43 50C38 57 56 52 51 60S60 64 55 71"/>
+  </g>
+</svg>

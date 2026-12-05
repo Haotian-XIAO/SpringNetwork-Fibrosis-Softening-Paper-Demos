@@ -1,4 +1,4 @@
-title: "A spring model of pulmonary fibrosis"
+title: &book_title "A spring model of pulmonary fibrosis"
 author: "[AUTHORS]"
 only_build_toc_files: true
 
@@ -15,12 +15,18 @@ html:
   use_issues_button: false
 
 sphinx:
+  recursive_update: true
   config:
     myst_heading_anchors: 2
     html_static_path:
       - media
     html_css_files:
       - book.css
+    html_logo: &site_mark media/logo/softened-wall.svg
+    html_favicon: *site_mark
+    html_theme_options:
+      logo:
+        text: *book_title
 
 repository:
   url: https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos

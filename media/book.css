@@ -11,6 +11,18 @@ html[data-theme="dark"] {
   --book-accent: #9bbcd8;
 }
 
+html[data-theme="light"] .navbar-brand .logo__image {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] .navbar-brand .logo__image {
+  color-scheme: dark;
+}
+
+.navbar-brand .logo__image {
+  width: min(100%, 12.5rem);
+}
+
 .bd-content p a,
 .bd-content li a,
 .bd-content td a {
@@ -45,6 +57,23 @@ figure.model-schematic {
 
 .model-schematic figcaption {
   text-align: center;
+}
+
+figure.histology-photo {
+  max-width: none;
+}
+
+html[data-theme="dark"] .histology-photo img {
+  filter: none;
+}
+
+.histology-photo figcaption {
+  text-align: start;
+}
+
+.histology-credit {
+  display: block;
+  margin-top: 0.4rem;
 }
 
 @media (min-width: 992px) {

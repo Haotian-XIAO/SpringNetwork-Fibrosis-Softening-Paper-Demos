@@ -43,7 +43,7 @@ Early fibroblastic foci are rich in soft matrix with glycosaminoglycans that tak
 
 ## Run the notebooks
 
-Open a notebook to see its code and results. Run it on Binder from the launch menu. To run it on your computer, use the [local setup instructions](https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos#run-locally).
+Each notebook regenerates one figure or table. Run it on Binder from its launch menu or follow the [local setup](https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos#run-locally).
 
 | Notebook | Paper item | Running time |
 |---|---|---:|
@@ -54,9 +54,7 @@ Open a notebook to see its code and results. Run it on Binder from the launch me
 | [Fig6](demos/Fig6.ipynb) | Fig. 6 (supplement) · Results across runs with a constant force on the outer edge | 3.25 s |
 | [Table2](demos/Table2.ipynb) | Table 2 · Comparison of boundary conditions at 75% softening | 1.04 s |
 
-We timed the default settings on macOS arm64 with Python 3.12.2. The times include IPython startup. By default, the notebooks use the bundled tables or snapshots to regenerate the results. Use the Parameters cell to run a new simulation or recalculate results from the raw archive.
-
-New simulations use the verified Spring-model source at commit `463a996e27cd4b33eb37bac8034f1665d721863a`. The full raw archive is planned for Zenodo under `[ZENODO DOI]`. See [Model source and simulation](https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos#model-source-and-simulation) for the commands to fetch the model and run the full set of simulations.
+Times are for the default settings on macOS arm64 with Python 3.12.2. The notebooks use the bundled data by default. New simulations use Spring-model at commit `463a996e27cd4b33eb37bac8034f1665d721863a`, and the full raw archive is planned for Zenodo under `[ZENODO DOI]`. The [README](https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos#model-source-and-simulation) gives the commands.
 
 ## Citation
 

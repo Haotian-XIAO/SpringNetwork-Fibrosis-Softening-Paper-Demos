@@ -1,14 +1,10 @@
 # Remodelling
 
-Watch the model runs at 5%, 25%, 50% and 75% softening. Each run keeps the outer edge fixed. All videos use seed 1001 to match Figure 1.
-
-The left column shows the run without softening. The right column shows the run with softening. The top row groups alveoli by size. The middle row shows wall stress. The bottom row shows wall strain. Strain measures how much the walls stretch or shorten. Both runs in each video use the same colour scales for stress and strain. The phase counter runs from 0 to 600 in steps of 25.
-
-[Explore regions](tracking.md) to follow individual alveoli in both runs at 75% softening.
+Videos of seed 1001, the example in Figure 1, at four softening strengths. The outer edge is fixed. In each video the left column is the run without softening and the right column the run with softening. The rows show alveolar size class, wall stress and wall strain from top to bottom.
 
 ## Videos
 
-Choose a softening strength to see the snapshot at phase 600. You can play or download the video there.
+Open a softening strength to see phase 600, then play or download the video.
 
 ```{raw} html
 <style>
@@ -38,7 +34,6 @@ Choose a softening strength to see the snapshot at phase 600. You can play or do
       <a href="_static/remodelling/seed_1001_05pct_evolution.mp4" download>Download 5% softening video (MP4)</a>
     </p>
     <div class="remodelling-example">
-      <p><strong>What to look for.</strong> Compare the large orange group at the right edge of each grid in the top row. It looks much the same in both runs at phase 600.</p>
       <div>
         <img src="_static/remodelling/seed_1001_05pct_phase_0600.jpg" width="672" height="912" loading="lazy"
              alt="Phase 600 for seed 1001. The right column shows 5% softening. The left column shows the run without softening.">
@@ -55,7 +50,6 @@ Choose a softening strength to see the snapshot at phase 600. You can play or do
       <a href="_static/remodelling/seed_1001_25pct_evolution.mp4" download>Download 25% softening video (MP4)</a>
     </p>
     <div class="remodelling-example">
-      <p><strong>What to look for.</strong> At phase 600, look just left of centre in the upper half of each top panel. The round orange group of enlarged alveoli is bigger in the run with softening.</p>
       <div>
         <img src="_static/remodelling/seed_1001_25pct_phase_0600.jpg" width="672" height="912" loading="lazy"
              alt="Phase 600 for seed 1001. The right column shows 25% softening. The left column shows the run without softening.">
@@ -72,7 +66,6 @@ Choose a softening strength to see the snapshot at phase 600. You can play or do
       <a href="_static/remodelling/seed_1001_50pct_evolution.mp4" download>Download 50% softening video (MP4)</a>
     </p>
     <div class="remodelling-example">
-      <p><strong>What to look for.</strong> Play the video and look between the large orange groups in the upper half of the top-right panel. By phase 600, blue patches of contracted alveoli stand out there.</p>
       <div>
         <img src="_static/remodelling/seed_1001_50pct_phase_0600.jpg" width="672" height="912" loading="lazy"
              alt="Phase 600 for seed 1001. The right column shows 50% softening. The left column shows the run without softening.">
@@ -89,7 +82,6 @@ Choose a softening strength to see the snapshot at phase 600. You can play or do
       <a href="_static/remodelling/seed_1001_75pct_evolution.mp4" download>Download 75% softening video (MP4)</a>
     </p>
     <div class="remodelling-example">
-      <p><strong>What to look for.</strong> Follow the blue band of contracted alveoli near the centre of the top-right panel. At phase 600, compare it with the same area in the top-left panel.</p>
       <div>
         <img src="_static/remodelling/seed_1001_75pct_phase_0600.jpg" width="672" height="912" loading="lazy"
              alt="Phase 600 for seed 1001. The right column shows 75% softening. The left column shows the run without softening.">
@@ -138,12 +130,12 @@ Choose a softening strength to see the snapshot at phase 600. You can play or do
 </script>
 ```
 
-## How sizes are grouped
+## Size classes
 
-The reference area is the median alveolar area at phase 0 in the run without softening. Both runs use that area as the reference at every phase.
+The reference is the median alveolar area at phase 0 in the run without softening. The same reference is used for both runs at every phase.
 
-- **Contracted (blue).** Smaller than 75% of the reference area.
-- **Preserved (green).** From 75% to 125% of the reference area. Both limits are included.
-- **Enlarged (orange).** Larger than 125% of the reference area.
+- **Contracted (blue).** Below 75% of the reference.
+- **Preserved (green).** From 75% to 125% of the reference.
+- **Enlarged (orange).** Above 125% of the reference.
 
-See the [paired snapshots in Figure 1](figure-1.md). Compare [alveolar sizes across runs in Figure 2](demos/Fig2.ipynb). See how [walls bear loads and stretch in Figure 3](demos/Fig3.ipynb).
+To follow individual alveoli, [explore regions](tracking.md) at 75% softening.

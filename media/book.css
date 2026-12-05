@@ -82,20 +82,4 @@ html[data-theme="dark"] .histology-photo img {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
     gap: 1.5rem;
   }
-
-  .remodelling-example {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.46fr);
-    gap: 1.25rem;
-  }
-
-  .remodelling-example > p {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .remodelling-example > div {
-    grid-column: 1;
-    grid-row: 1;
-  }
 }

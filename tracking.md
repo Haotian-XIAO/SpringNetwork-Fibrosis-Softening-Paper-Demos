@@ -1,12 +1,12 @@
 # Explore regions
 
-Follow the same alveoli in a run without softening and a run with 75% softening. Both runs keep the outer edge fixed. Pick a region to see how its alveoli and their walls change as the model runs.
+Select alveoli in seed 1001 and follow them through the run without softening and the run with 75% softening. The plots below the grids show how the selected region changes in both runs.
 
-- **Play.** Move the slider to pick a phase. Choose a speed and press **Play** to watch the runs.
-- **Select alveoli.** Click or tap an alveolus to add or remove it. With a keyboard, use the arrow keys to move and press Space to add or remove it. Turn on **Connected patch** and click, tap or press Enter to add the group of alveoli that share walls and had the same size class at phase 0. Use **Grow one ring** to add the alveoli that share a wall with the selected region. Use **Add class at phase 0** to add all alveoli in the chosen starting class. Drag a box to add alveoli with centres inside it. On a touchscreen, turn on **Box select** before dragging. Turn it off to scroll a zoomed view.
-- **Colour.** Use **Colour by** to show size class, wall stress or wall strain. Turn on **Initially fibrotic walls** to highlight the walls marked as fibrotic at the start of both runs.
-- **Plots.** Use **Show difference** to subtract the values for the run without softening from those for the run with softening in all plots.
-- **Export.** Use **Download CSV** to save the selected alveolar IDs and their histories from both runs.
+- **Select.** Click alveoli, drag a box, or turn on **Connected patch** to pick a whole patch of one size class.
+- **Play.** Move the slider or press **Play**.
+- **Colour.** Show size class, wall stress or wall strain, and optionally the initially fibrotic walls.
+- **Compare.** **Show difference** plots the run with softening minus the run without.
+- **Export.** **Download CSV** saves the selection and its histories.
 
 ```{raw} html
 <link rel="stylesheet" href="_static/tracking/viewer.css">
@@ -138,11 +138,7 @@ Follow the same alveoli in a run without softening and a run with 75% softening.
 
 ## What the plots measure
 
-- **Area ratio** compares an alveolus with the reference area. Divide its area by the median alveolar area in the run without softening at phase 0. Below 0.75 is contracted. From 0.75 through 1.25 is preserved. Above 1.25 is enlarged.
-- **Contracted fraction** is the share of selected alveoli that are contracted at the phase shown. The viewer follows the same alveolar IDs across phases and runs.
-- **Mean wall stress** measures the load on the walls in model units. **Mean wall strain** measures how much the walls stretch or shorten. Strain has no units.
-
-See the paired snapshots in [Figure 1](figure-1.md). Explore alveolar size classes and patches in [Figure 2](demos/Fig2.ipynb). See how wall stress and strain vary by region in [Figure 3](demos/Fig3.ipynb). See the [remodelling videos](remodelling.md#videos) for the other softening strengths.
+Area ratio is each alveolus's area over the reference used for the [size classes](remodelling.md#size-classes). Contracted fraction is the share of selected alveoli below 0.75. Wall stress is in model units and wall strain has no units.
 
 ## Technical notes
 

@@ -1,13 +1,10 @@
-# A spring model of pulmonary fibrosis
+# Fibroblastic foci soft matter in a spring model
 
-Alveoli are tiny air sacs in the lung. Each hexagon in this flat model represents one alveolus. The model treats each alveolar wall as a spring. Stiffer springs represent areas that stiffen in pulmonary fibrosis.
+Interactive companion to an article in preparation on the transient soft matter of fibroblastic foci in progressive pulmonary fibrosis. Fibroblastic foci are first rich in soft matrix and later become rich in collagen and stiffen. The article asks how this transient soft phase changes the architecture of the surrounding alveoli, using a two-dimensional spring model in which each hexagon is one alveolus and each wall is a spring.
 
-Compare a run without softening and a run with softening. In the run with softening, some springs soften for a time. Watch how alveoli change size and how the loads on their walls change.
-
-- [Watch remodelling](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/remodelling.html#videos) across four softening strengths.
-- [Explore regions](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/tracking.html) to compare the same alveoli with and without 75% softening.
-- [Browse the figures](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/figure-1.html) and start with the two runs in Figure 1.
-- [Run the notebooks](#notebooks) to regenerate the figures and table.
+- [Watch the remodelling](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/remodelling.html) at four softening strengths.
+- [Follow alveoli over time](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/tracking.html) in both runs at 75% softening.
+- [Reproduce the paper](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/#reproduce-the-paper) figure by figure, or [run the notebooks](#notebooks) locally.
 
 Each phase is one remodelling step in the model. Phases have no set length in real time. Each seed gives one random starting pattern of fibrosis. The examples on the site use seed 1001.
 

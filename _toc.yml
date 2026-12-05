@@ -1,13 +1,23 @@
 format: jb-book
 root: index
-chapters:
-  - file: remodelling
-  - file: tracking
-  - file: figure-1
-  - file: demos/Fig1
-    title: Figure 1 notebook
-  - file: demos/Fig2
-  - file: demos/Fig3
-  - file: demos/Fig5
-  - file: demos/Fig6
-  - file: demos/Table2
+parts:
+  - caption: Explore the model
+    chapters:
+      - file: remodelling
+        title: Watch the remodelling
+      - file: tracking
+        title: Follow alveoli over time
+  - caption: Reproduce the paper
+    chapters:
+      - file: demos/Fig1
+        title: Paired snapshots · Fig. 1
+      - file: demos/Fig2
+        title: Alveolar classes and patches · Fig. 2
+      - file: demos/Fig3
+        title: Wall mechanics · Fig. 3
+      - file: demos/Table2
+        title: Boundary conditions compared · Table 2
+      - file: demos/Fig5
+        title: Constant force snapshots · Supplement
+      - file: demos/Fig6
+        title: Constant force results · Supplement

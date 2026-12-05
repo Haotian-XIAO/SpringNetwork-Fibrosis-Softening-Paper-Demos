@@ -1,33 +1,12 @@
-# A spring model of pulmonary fibrosis
+# Fibroblastic foci soft matter in a spring model
+
+Interactive companion to an article in preparation on the transient soft matter of fibroblastic foci in progressive pulmonary fibrosis.
+
+## The question
 
 ````{container} model-intro
 ```{container} model-intro-copy
-Alveoli are tiny air sacs in the lung. Each hexagon in this flat model represents one alveolus. The model treats each alveolar wall as a spring. Stiffer springs represent areas that stiffen in pulmonary fibrosis.
-
-Compare a run without softening and a run with softening. In the run with softening, some springs soften for a time. Watch how alveoli change size and how the loads on their walls change.
-
-- [Watch remodelling](remodelling.md#videos) across four softening strengths.
-- [Explore regions](tracking.md) to compare the same alveoli with and without 75% softening.
-- [Browse the figures](figure-1.md) and start with the two runs in Figure 1.
-- [Run the notebooks](#run-the-notebooks) to regenerate the figures and table.
-```
-
-```{raw} html
-<figure class="model-schematic">
-  <img src="_static/model-schematic.png" width="704" height="640"
-       alt="Arrows point to an alveolus, a grey spring and a darker spring that is stiffer.">
-  <figcaption>Model schematic</figcaption>
-</figure>
-```
-````
-
-Each phase is one remodelling step in the model. Phases have no set length in real time. Each seed gives one random starting pattern of fibrosis. The examples on this site use seed 1001.
-
-## Why temporary softening
-
-````{container} model-intro
-```{container} model-intro-copy
-Early fibroblastic foci are rich in soft matrix with glycosaminoglycans that take up the Alcian blue stain. The foci later become rich in collagen and stiffen. To mimic the soft stage, the model lowers a stiff wall’s material stiffness (Young’s modulus) by a fixed fraction. It holds that lower stiffness for 150 phases before a slow recovery.
+Fibroblastic foci are first rich in soft matrix. Their glycosaminoglycans take up the Alcian blue stain. Later the foci become rich in collagen and stiffen. The article asks how this transient soft phase changes the architecture of the surrounding alveoli.
 ```
 
 ```{raw} html
@@ -39,20 +18,45 @@ Early fibroblastic foci are rich in soft matrix with glycosaminoglycans that tak
   </figcaption>
 </figure>
 ```
+
 ````
 
-## Run the notebooks
+## The model
 
-Each notebook regenerates one figure or table. Run it on Binder from its launch menu or follow the [local setup](https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos#run-locally).
+````{container} model-intro
+```{container} model-intro-copy
+Each hexagon represents one alveolus and each alveolar wall is a spring. Stiffer springs represent fibrotic walls. To mimic the soft phase, a stiff wall's Young's modulus drops by a fixed fraction, stays low for 150 phases and then recovers slowly. Every result compares a run with softening against the same run without softening.
 
-| Notebook | Paper item | Running time |
+Each phase is one remodelling step and has no set length in real time. Each seed is one random starting pattern of fibrosis. The examples use seed 1001.
+```
+
+```{raw} html
+<figure class="model-schematic">
+  <img src="_static/model-schematic.png" width="704" height="640"
+       alt="Arrows point to an alveolus, a grey spring and a darker spring that is stiffer.">
+  <figcaption>Model schematic</figcaption>
+</figure>
+```
+
+````
+
+## Explore the model
+
+- [Watch the remodelling](remodelling.md) at four softening strengths.
+- [Follow alveoli over time](tracking.md) in both runs at 75% softening.
+
+## Reproduce the paper
+
+Each page shows one figure or table of the article with the code that makes it. Run it on Binder from its launch menu or follow the [local setup](https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos#run-locally).
+
+| Page | Paper item | Running time |
 |---|---|---:|
-| [Fig1](demos/Fig1.ipynb) | Fig. 1 · Paired snapshots with a fixed outer edge | 2.79 s |
-| [Fig2](demos/Fig2.ipynb) | Fig. 2 · Shares of alveoli by size class and areas of connected patches | 2.45 s |
-| [Fig3](demos/Fig3.ipynb) | Fig. 3 · Wall stress, strain and stiffness by region | 2.17 s |
-| [Fig5](demos/Fig5.ipynb) | Fig. 5 (supplement) · Paired snapshots with a constant force on the outer edge | 2.51 s |
-| [Fig6](demos/Fig6.ipynb) | Fig. 6 (supplement) · Results across runs with a constant force on the outer edge | 3.25 s |
-| [Table2](demos/Table2.ipynb) | Table 2 · Comparison of boundary conditions at 75% softening | 1.04 s |
+| [Paired snapshots](demos/Fig1.ipynb) | Fig. 1 | 2.79 s |
+| [Alveolar classes and patches](demos/Fig2.ipynb) | Fig. 2 | 2.45 s |
+| [Wall mechanics](demos/Fig3.ipynb) | Fig. 3 | 2.17 s |
+| [Boundary conditions compared](demos/Table2.ipynb) | Table 2 | 1.04 s |
+| [Constant force snapshots](demos/Fig5.ipynb) | Supplement, Fig. 5 | 2.51 s |
+| [Constant force results](demos/Fig6.ipynb) | Supplement, Fig. 6 | 3.25 s |
 
 Times are for the default settings on macOS arm64 with Python 3.12.2. The notebooks use the bundled data by default. New simulations use Spring-model at commit `463a996e27cd4b33eb37bac8034f1665d721863a`, and the full raw archive is planned for Zenodo under `[ZENODO DOI]`. The [README](https://github.com/Haotian-XIAO/SpringNetwork-Fibrosis-Softening-Paper-Demos#model-source-and-simulation) gives the commands.
 

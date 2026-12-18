@@ -3,6 +3,7 @@
 
   const viewer = document.querySelector("[data-viewer]");
   const histology = document.querySelector("[data-histology]");
+  const cover = document.querySelector("[data-cover]");
   if (!viewer && !histology) return;
 
   const assetUrl = new URL("../media/viewer/", document.currentScript.src);
@@ -119,7 +120,7 @@
     const { edges, cells } = manifest.geometry;
     const classes = Object.values(manifest.classes);
     const palettes = Object.fromEntries(Object.entries(manifest.colourScales).map(([field, scale]) => [field, palette(scale)]));
-    return (canvas, frame, field) => {
+    return (canvas, frame, field, outline = "#ffffff") => {
       const size = fitCanvas(canvas);
       if (!size) return;
       const { ctx, width, height } = size;
@@ -133,7 +134,7 @@
 
       if (field === "classes" || field === "distended") {
         ctx.lineWidth = 0.42;
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = outline;
         const colour = field === "classes"
           ? i => classes[frame.values[i]]
           : i => (frame.values[i] > DISTENDED ? classes[2] : "#e9e7e2");
@@ -414,10 +415,43 @@
     repaint();
   }
 
+  async function startCover(manifest, loadBoundary, render) {
+    const canvas = cover.querySelector("[data-cover-canvas]");
+    const label = cover.querySelector("[data-cover-phase]");
+    const level = String(Math.max(...manifest.levels));
+    const frame = await loadBoundary("fixed_boundary");
+    const { phases } = manifest;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let index = still ? phases.length - 1 : 0;
+    let visible = true;
+    let hold = 0;
+    const paint = () => {
+      render(canvas, frame(level, "softening", index, "classes"), "classes", "#0d1214");
+      label.textContent = number.format(phases[index]);
+    };
+    new ResizeObserver(paint).observe(canvas);
+    paint();
+    if (still) return;
+    new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }).observe(canvas);
+    setInterval(() => {
+      if (!visible || document.hidden) return;
+      if (index === phases.length - 1) {
+        hold += 1;
+        if (hold < 6) return;
+        hold = 0;
+        index = 0;
+      } else {
+        index += 1;
+      }
+      paint();
+    }, 420);
+  }
+
   fetchAsset("manifest.json").then(response => response.json()).then(manifest => {
     if (manifest.version !== 1) throw new Error("Unsupported viewer data format.");
     const loadBoundary = makeLoader(manifest);
     const render = makeRenderer(manifest);
+    if (cover) startCover(manifest, loadBoundary, render).catch(error => console.error(error));
     if (viewer) startViewer(manifest, loadBoundary, render);
     if (histology) return startHistology(manifest, loadBoundary, render);
   }).catch(error => {

@@ -10,7 +10,7 @@
   <script defer src="assets/viewer.js"></script>
 </head>
 <body>
-  <header class="masthead">
+  <header class="masthead masthead-dark">
     <div class="shell masthead-inner">
       <a class="brand" href="./">
         <img src="media/logo/softened-wall.svg" width="38" height="38" alt="">
@@ -25,33 +25,68 @@
     </div>
   </header>
 
-  <main class="shell">
-    <section class="intro" id="the-question" aria-labelledby="fibroblastic-foci-soft-matter-in-a-spring-model">
-      <h1 id="fibroblastic-foci-soft-matter-in-a-spring-model">Fibroblastic foci soft matter in a spring model</h1>
-      <p class="lead">Does the soft early phase of fibroblastic foci change how alveoli remodel in pulmonary fibrosis? A spring network of 1,000 alveoli is run with and without a transient softening of stiff walls.</p>
-      <p class="finding">Softening first preserves alveoli. With fixed boundaries, more alveoli collapse later and the most distended ones grow larger. With constant force, collapse stays lower.</p>
-    </section>
-
-    <section class="hypothesis" id="the-model" aria-label="Softening hypothesis">
-      <figure class="hypothesis-card">
-        <img src="media/histology/figure-4d.jpg" width="428" height="341" alt="An early fibroblastic focus stained with Alcian blue">
-        <figcaption>An early fibroblastic focus is rich in proteoglycans and soft.</figcaption>
-      </figure>
-      <figure class="hypothesis-card">
-        <img src="media/histology/figure-4g.jpg" width="627" height="390" alt="An arrow points to a late fibroblastic focus">
-        <figcaption>A late fibroblastic focus is made of dense collagen and stiff.</figcaption>
-      </figure>
-      <figure class="hypothesis-card">
-        <div class="hypothesis-plot">
-          <canvas data-modulus role="img" aria-label="Relative Young’s modulus over the phases"></canvas>
+  <section class="cover" data-cover aria-labelledby="paper-title">
+    <div class="shell cover-inner">
+      <div class="cover-text">
+        <p class="eyebrow">Companion site · Working title, article in preparation</p>
+        <h1 id="paper-title">Transient extracellular matrix softening alters mechanical stress and alveolar architecture during progressive pulmonary fibrosis: a computational study</h1>
+        <p class="authors">Charline Dubois<sup>1*</sup>, Haotian Xiao<sup>2*</sup>, Kateřina Škardová<sup>2</sup>, Patrice Callard<sup>3</sup>, Angela Sutton<sup>4</sup>, Pierre-Yves Brillet<sup>5</sup>, Vincent Thomas de Montpréville<sup>6</sup>, Léa Trichet<sup>1**</sup>, Jean-François Bernaudin<sup>3,7**</sup>, Martin Genet<sup>2**</sup></p>
+        <details class="affiliations">
+          <summary>Affiliations</summary>
+          <ol>
+            <li>Laboratoire de Chimie de la Matière Condensée de Paris, Sorbonne Université, CNRS UMR 7574, Paris</li>
+            <li>Laboratoire de Mécanique des Solides, École Polytechnique, Institut Polytechnique de Paris, CNRS, Inria, Palaiseau</li>
+            <li>Faculté de Médecine, Sorbonne Université, Paris</li>
+            <li>Laboratoire de Biochimie, Hôpital Avicenne, AP-HP, and INSERM UMR 1272 Hypoxie et Poumon, Université Sorbonne Paris Nord, Bobigny</li>
+            <li>Service de Radiologie, Hôpital Avicenne, AP-HP, and INSERM UMR 1272 Hypoxie et Poumon, Université Sorbonne Paris Nord, Bobigny</li>
+            <li>Institute of Pathology, Marie Lannelongue Hospital, Le Plessis-Robinson</li>
+            <li>INSERM UMR 1272 Hypoxie et Poumon, Université Sorbonne Paris Nord, Bobigny</li>
+          </ol>
+          <p>* Equal contribution as first authors. ** Equal contribution as senior authors.</p>
+        </details>
+        <div class="cover-actions">
+          <a class="button primary" href="#explore-the-model">Explore the model</a>
+          <a class="button" href="reproduce/">Reproduce the paper</a>
+          <a class="button" href="cite.html">Cite</a>
         </div>
-        <figcaption>In the model, a stiff wall softens once, stays soft for 150 phases and then slowly stiffens again.</figcaption>
+      </div>
+      <figure class="cover-figure">
+        <canvas data-cover-canvas role="img" aria-label="The spring network remodelling with 75% softening"></canvas>
+        <figcaption>1,000 alveoli · 75% softening · phase <span data-cover-phase>0</span></figcaption>
       </figure>
-    </section>
-    <p class="credit">Courtesy of Drs V Thomas de Monpréville &amp; JF Bernaudin. Hôpital Marie Lannelongue France</p>
+    </div>
+  </section>
 
-    <section class="viewer" id="explore-the-model" data-viewer tabindex="0" aria-labelledby="viewer-title">
+  <main class="shell">
+    <section class="chapter" id="the-question" aria-labelledby="question-title">
+      <p class="eyebrow">01 — The question</p>
+      <h2 id="question-title">Does the soft early phase of fibroblastic foci change how alveoli remodel in pulmonary fibrosis?</h2>
+      <p class="lead">A spring network of 1,000 alveoli is run with and without a transient softening of stiff walls.</p>
+      <p class="finding">Softening first <em class="accent">preserves</em> alveoli. With fixed boundaries, more alveoli collapse later and the most distended ones grow larger. With constant force, collapse stays lower.</p>
+
+      <div class="hypothesis" aria-label="Softening hypothesis">
+        <figure class="hypothesis-card">
+          <img src="media/histology/figure-4d.jpg" width="428" height="341" alt="An early fibroblastic focus stained with Alcian blue">
+          <figcaption>An early fibroblastic focus is rich in proteoglycans and soft.</figcaption>
+        </figure>
+        <figure class="hypothesis-card">
+          <img src="media/histology/figure-4g.jpg" width="627" height="390" alt="An arrow points to a late fibroblastic focus">
+          <figcaption>A late fibroblastic focus is made of dense collagen and stiff.</figcaption>
+        </figure>
+        <figure class="hypothesis-card">
+          <div class="hypothesis-plot">
+            <canvas data-modulus role="img" aria-label="Relative Young’s modulus over the phases"></canvas>
+          </div>
+          <figcaption>In the model, a stiff wall softens once, stays soft for 150 phases and then slowly stiffens again.</figcaption>
+        </figure>
+      </div>
+      <p class="credit">Courtesy of Drs V Thomas de Montpréville &amp; JF Bernaudin. Hôpital Marie Lannelongue France</p>
+    </section>
+
+    <section class="chapter viewer" id="explore-the-model" data-viewer tabindex="0" aria-labelledby="viewer-title">
+      <p class="eyebrow">02 — Explore</p>
       <h2 id="viewer-title">Explore the spring network</h2>
+      <p class="lead">Choose a softening level and a boundary condition, then press Play.</p>
       <div class="controls">
         <label>Softening
           <select data-level disabled></select>
@@ -115,11 +150,29 @@
       </div>
       <noscript><p>Enable JavaScript to use the viewer and curves.</p></noscript>
     </section>
+
+    <section class="chapter" id="reproduce" aria-labelledby="reproduce-title">
+      <p class="eyebrow">03 — Reproduce</p>
+      <h2 id="reproduce-title">Reproduce the paper</h2>
+      <p class="lead">Each figure has a notebook that rebuilds it from the bundled data.</p>
+      <div class="figure-strip">
+        <a href="reproduce/demos/Fig1.html"><img src="reproduce/_static/reproduce-thumbs/fig1.jpg" alt="" loading="lazy"><span>Figure 1</span></a>
+        <a href="reproduce/demos/Fig2.html"><img src="reproduce/_static/reproduce-thumbs/fig2.jpg" alt="" loading="lazy"><span>Figure 2</span></a>
+        <a href="reproduce/demos/Fig3.html"><img src="reproduce/_static/reproduce-thumbs/fig3.jpg" alt="" loading="lazy"><span>Figure 3</span></a>
+        <a href="reproduce/demos/Fig5.html"><img src="reproduce/_static/reproduce-thumbs/fig5.jpg" alt="" loading="lazy"><span>Figure 5</span></a>
+        <a href="reproduce/demos/Fig6.html"><img src="reproduce/_static/reproduce-thumbs/fig6.jpg" alt="" loading="lazy"><span>Figure 6</span></a>
+      </div>
+      <div class="cover-actions">
+        <a class="button primary" href="reproduce/">All notebooks</a>
+        <a class="button" href="histology.html">Histology and model</a>
+        <a class="button" href="cite.html">Cite</a>
+      </div>
+    </section>
   </main>
 
-  <footer class="shell footer" id="reproduce-the-paper">
-    <a href="reproduce/">Reproduce the paper</a>
-    <a id="citation" href="cite.html">Cite this companion</a>
+  <footer class="shell footer">
+    <span>Spring network model of pulmonary fibrosis · Companion site</span>
+    <a href="#paper-title">Back to top</a>
   </footer>
 </body>
 </html>

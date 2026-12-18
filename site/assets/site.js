@@ -1,6 +1,35 @@
 (() => {
   "use strict";
 
+  // Model diagrams play only while on screen, and stay still for readers who ask for less motion.
+  const diagrams = [...document.querySelectorAll("[data-model] svg")];
+  if (diagrams.length) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const visible = new Set();
+    const update = () => {
+      for (const svg of diagrams) {
+        if (still.matches) {
+          svg.pauseAnimations();
+          svg.setCurrentTime(svg.dataset.still ? Number(svg.dataset.still) : 0);
+        } else if (visible.has(svg)) {
+          svg.unpauseAnimations();
+        } else {
+          svg.pauseAnimations();
+        }
+      }
+    };
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      update();
+    }, { threshold: 0.2 });
+    diagrams.forEach(svg => observer.observe(svg));
+    still.addEventListener("change", update);
+    update();
+  }
+
   // Click a histology picture to see it larger.
   const pictures = document.querySelectorAll("img[data-zoom]");
   if (pictures.length) {

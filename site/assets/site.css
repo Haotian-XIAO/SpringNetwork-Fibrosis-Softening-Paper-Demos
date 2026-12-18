@@ -152,16 +152,31 @@ nav a[aria-current] { color: var(--ink); border-color: var(--ink); }
 }
 
 /* How the model works */
-.model-intro { margin: 2.6rem 0 3.2rem; }
-.model-title { margin-bottom: 1.4rem; font-family: var(--mono); font-size: .74rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.model-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2rem 1.6rem; margin: 0; padding: 0; list-style: none; counter-reset: model; }
-.model-card { display: flex; flex-direction: column; counter-increment: model; }
-.model-figure { height: clamp(150px, 13vw, 184px); overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+.model-intro { margin: 2.6rem 0 3.2rem; counter-reset: model; }
+.model-title { margin-bottom: .4rem; font-family: var(--mono); font-size: .74rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.model-row { margin: 1.6rem 0 .9rem; color: var(--ink); font-family: var(--serif); font-size: 1.25rem; }
+.model-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.8rem 1.6rem; margin: 0; padding: 0; list-style: none; }
+.model-card { position: relative; display: flex; flex-direction: column; counter-increment: model; }
+.model-figure { aspect-ratio: 320 / 200; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .model-figure svg { display: block; width: 100%; height: 100%; }
-.model-card h4 { margin-top: .95rem; font-family: var(--serif); font-size: 1.12rem; font-weight: 400; color: var(--ink); }
-.model-card h4::before { content: counter(model) "  "; margin-right: .35rem; color: var(--faint); font-family: var(--mono); font-size: .72rem; }
-.model-card p { margin-top: .35rem; color: var(--muted); font-size: .92rem; line-height: 1.55; }
-.model-note { margin-top: 1.8rem; max-width: 62ch; color: var(--ink); font-size: 1rem; }
+.model-card h4 { margin-top: .9rem; font-family: var(--serif); font-size: 1.08rem; font-weight: 400; color: var(--ink); }
+.model-card h4::before { content: counter(model); margin-right: .55rem; color: var(--faint); font-family: var(--mono); font-size: .72rem; }
+.model-card p { margin-top: .35rem; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.model-loop { counter-increment: none; }
+.model-loop h4::before { content: none; }
+.model-loop .model-figure { border-style: dashed; background: none; }
+.model-flow .model-card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -1.08rem;
+  width: .5rem;
+  height: .5rem;
+  margin-top: 31.25%;
+  border-top: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
+  transform: translateY(-50%) rotate(45deg);
+}
 
 /* Hypothesis strip */
 .hypothesis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
@@ -381,6 +396,7 @@ main[data-histology] > .legends { margin: 0 0 1.6rem; }
   .cover-figure { max-width: 360px; }
   .figure-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .model-flow .model-card::after { display: none; }
   .explore-grid { grid-template-columns: 1fr; }
   .curves { position: static; }
   .comparison-grid { grid-template-columns: 1fr; }

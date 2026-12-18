@@ -103,3 +103,16 @@ html { --pst-font-family-heading: "Iowan Old Style", "Palatino Linotype", Palati
 html[data-theme="light"] { --pst-color-background: #fbfaf8; --pst-color-on-background: #ffffff; }
 .repro-card { transition: border-color .15s; }
 .repro-card strong { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 500; font-size: 1.05rem; }
+
+/* Companion navigation above the notebook pages */
+.site-bar { position: relative; z-index: 20; border-bottom: 1px solid #1f2a2d; background: #0d1214; }
+.site-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: .5rem 2rem; flex-wrap: wrap; max-width: 1240px; min-height: 56px; margin: 0 auto; padding: 0 2rem; }
+.site-bar a { text-decoration: none !important; }
+.site-bar-brand { display: inline-flex; align-items: center; gap: .65rem; color: #e9ecec !important; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1rem; }
+.site-bar-brand img { filter: brightness(0) invert(.92); }
+.site-bar nav { display: flex; flex-wrap: wrap; gap: .2rem 1.8rem; }
+.site-bar nav a { padding: .3rem 0; border-bottom: 1px solid transparent; color: #8d999c !important; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.site-bar nav a:hover, .site-bar nav a[aria-current] { color: #fff !important; border-color: #fff; }
+.bd-sidebar-primary .navbar-brand.logo { display: none; }
+html[data-theme="light"] .bd-sidebar-primary { background: #fbfaf8; }
+.bd-sidebar-primary { top: 0; }

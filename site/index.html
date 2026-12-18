@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="assets/site.css">
   <script defer src="assets/curves.js"></script>
   <script defer src="assets/viewer.js"></script>
+  <script defer src="assets/site.js"></script>
 </head>
 <body>
   <header class="masthead masthead-dark">
@@ -62,25 +63,38 @@
       <p class="eyebrow">01 — The question</p>
       <h2 id="question-title">Does the soft early phase of fibroblastic foci change how alveoli remodel in pulmonary fibrosis?</h2>
       <p class="lead">A spring network of 1,000 alveoli is run with and without a transient softening of stiff walls.</p>
-      <p class="finding">Softening first <em class="accent">preserves</em> alveoli. With fixed boundaries, more alveoli collapse later and the most distended ones grow larger. With constant force, collapse stays lower.</p>
-
-      <div class="hypothesis" aria-label="Softening hypothesis">
-        <figure class="hypothesis-card">
-          <img src="media/histology/figure-4d.jpg" width="428" height="341" alt="An early fibroblastic focus stained with Alcian blue">
-          <figcaption>An early fibroblastic focus is rich in proteoglycans and soft.</figcaption>
-        </figure>
-        <figure class="hypothesis-card">
-          <img src="media/histology/figure-4g.jpg" width="627" height="390" alt="An arrow points to a late fibroblastic focus">
-          <figcaption>A late fibroblastic focus is made of dense collagen and stiff.</figcaption>
-        </figure>
-        <figure class="hypothesis-card">
-          <div class="hypothesis-plot">
-            <canvas data-modulus role="img" aria-label="Relative Young’s modulus over the phases"></canvas>
+      <div class="steps" data-steps>
+        <ol class="step-list">
+          <li class="step is-active" data-step="0" tabindex="0">
+            <span class="step-word">Soft.</span>
+            <p>An early fibroblastic focus is rich in proteoglycans and soft.</p>
+          </li>
+          <li class="step" data-step="1" tabindex="0">
+            <span class="step-word">Stiff.</span>
+            <p>A late fibroblastic focus is made of dense collagen and stiff.</p>
+          </li>
+          <li class="step" data-step="2" tabindex="0">
+            <span class="step-word">Softened.</span>
+            <p>In the model, a stiff wall softens once, stays soft for 150 phases and then slowly stiffens again.</p>
+          </li>
+        </ol>
+        <div class="step-stage">
+          <div class="stage-frame">
+            <figure class="stage-item is-active" data-stage="0">
+              <img src="media/histology/figure-4d.jpg" width="428" height="341" alt="An early fibroblastic focus stained with Alcian blue" data-zoom>
+            </figure>
+            <figure class="stage-item" data-stage="1">
+              <img src="media/histology/figure-4g.jpg" width="627" height="390" alt="An arrow points to a late fibroblastic focus" data-zoom>
+            </figure>
+            <figure class="stage-item stage-plot" data-stage="2">
+              <canvas data-modulus role="img" aria-label="Relative Young’s modulus over the phases"></canvas>
+            </figure>
           </div>
-          <figcaption>In the model, a stiff wall softens once, stays soft for 150 phases and then slowly stiffens again.</figcaption>
-        </figure>
+          <p class="credit">Courtesy of Drs V Thomas de Montpréville &amp; JF Bernaudin. Hôpital Marie Lannelongue France</p>
+        </div>
       </div>
-      <p class="credit">Courtesy of Drs V Thomas de Montpréville &amp; JF Bernaudin. Hôpital Marie Lannelongue France</p>
+
+      <p class="finding">Softening first <em class="accent">preserves</em> alveoli. With fixed boundaries, more alveoli collapse later and the most distended ones grow larger. With constant force, collapse stays lower.</p>
     </section>
 
     <section class="chapter viewer" id="explore-the-model" data-viewer tabindex="0" aria-labelledby="viewer-title">
@@ -108,7 +122,10 @@
         <div class="playback">
           <button type="button" class="play" data-play disabled>Play</button>
           <div class="phase-control">
-            <label for="phase">Phase <output id="current-phase" for="phase"></output></label>
+            <div class="phase-head">
+              <label for="phase">Phase <output id="current-phase" for="phase"></output></label>
+              <span class="hint" tabindex="0" role="note" aria-label="One phase is one remodelling step. The runs last 600 phases." data-tip="One phase is one remodelling step. The runs last 600 phases.">?</span>
+            </div>
             <input id="phase" type="range" disabled>
           </div>
         </div>

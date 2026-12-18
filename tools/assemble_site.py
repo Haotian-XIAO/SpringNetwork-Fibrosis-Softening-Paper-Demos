@@ -36,6 +36,39 @@ def redirect(target):
 """
 
 
+def site_bar(root):
+    """The companion navigation, placed above every notebook page."""
+    links = [("", "Home"), ("histology.html", "Histology and model"), ("reproduce/", "Reproduce the paper"), ("cite.html", "Cite")]
+    nav = "".join(
+        f'<a href="{root}{href}"{" aria-current=\"page\"" if href == "reproduce/" else ""}>{label}</a>'
+        for href, label in links
+    )
+    return (
+        '<header class="site-bar"><div class="site-bar-inner">'
+        f'<a class="site-bar-brand" href="{root}"><img src="{root}media/logo/softened-wall.svg" width="26" height="26" alt="">'
+        '<span>Fibroblastic foci soft matter in a spring model</span></a>'
+        f'<nav aria-label="Main navigation">{nav}</nav></div></header>'
+    )
+
+
+def add_site_bar(book):
+    count = 0
+    for page in book.rglob("*.html"):
+        parts = page.relative_to(book).parts
+        if any(part.startswith(("_", ".")) for part in parts[:-1]):
+            continue
+        html = page.read_text(encoding="utf-8")
+        body = html.find("<body")
+        if body < 0 or 'class="site-bar"' in html:
+            continue
+        end = html.index(">", body) + 1
+        depth = len(parts) - 1
+        root = "../" * (depth + 1)
+        page.write_text(html[:end] + site_bar(root) + html[end:], encoding="utf-8")
+        count += 1
+    return count
+
+
 def assemble():
     if not (BOOK / "index.html").is_file():
         raise FileNotFoundError("Build the Jupyter Book before assembling the site.")
@@ -50,6 +83,7 @@ def assemble():
         staging = Path(temp) / "site"
         shutil.copytree(SOURCE, staging, ignore=shutil.ignore_patterns(".DS_Store"))
         shutil.copytree(BOOK, staging / "reproduce", ignore=shutil.ignore_patterns(".DS_Store"))
+        add_site_bar(staging / "reproduce")
         logo = staging / "media/logo"
         logo.mkdir(parents=True)
         shutil.copy2(ROOT / "media/logo/softened-wall.svg", logo)

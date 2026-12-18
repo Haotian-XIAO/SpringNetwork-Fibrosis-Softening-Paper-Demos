@@ -7,6 +7,8 @@
   };
   const decimal = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
   const axisFont = "11px system-ui, sans-serif";
+  // Plot margins shared by drawChart and the pointer readout.
+  const margin = { left: 39, right: 12, top: 19, bottom: 33 };
 
   function yAxis(series, multiplier) {
     const values = series.flatMap(({ q1, q3, seed }) => [...q1, ...q3, ...seed]).map(v => v * multiplier);
@@ -38,10 +40,10 @@
     const lowPhase = phases[0];
     const highPhase = phases.at(-1);
     const axis = yAxis(series, multiplier);
-    const left = 39;
-    const right = width - 12;
-    const top = 19;
-    const bottom = height - 33;
+    const left = margin.left;
+    const right = width - margin.right;
+    const top = margin.top;
+    const bottom = height - margin.bottom;
     const x = phase => left + (right - left) * (phase - lowPhase) / (highPhase - lowPhase);
     const y = value => bottom - (bottom - top) * (value * multiplier / axis.step - axis.start) / (axis.end - axis.start);
 
@@ -115,14 +117,73 @@
     ctx.stroke();
   }
 
-  window.PaperCurves = (root, data, labels, fitCanvas) => {
+  window.PaperCurves = (root, data, labels, fitCanvas, onPick) => {
     const status = root.querySelector("[data-curve-status]");
     const legend = root.querySelector("[data-curve-legend]");
     const figures = [...root.querySelectorAll("[data-metric]")];
+    const phases = data.phases;
+    const one = new Intl.NumberFormat("en", { maximumFractionDigits: 1, minimumFractionDigits: 1, signDisplay: "exceptZero" });
+    const two = new Intl.NumberFormat("en", { maximumFractionDigits: 2, minimumFractionDigits: 2, signDisplay: "exceptZero" });
     status.textContent = "";
     let legendKey = "";
+    let state = null;
+
+    const indexAt = (canvas, clientX) => {
+      const box = canvas.getBoundingClientRect();
+      const span = box.width - margin.left - margin.right;
+      const fraction = Math.max(0, Math.min(1, (clientX - box.left - margin.left) / span));
+      return { index: Math.round(fraction * (phases.length - 1)), box };
+    };
+
+    for (const figure of figures) {
+      const canvas = figure.querySelector("canvas");
+      const guide = document.createElement("div");
+      guide.className = "curve-guide";
+      guide.hidden = true;
+      const tip = document.createElement("div");
+      tip.className = "curve-tip";
+      tip.hidden = true;
+      figure.append(guide, tip);
+      canvas.addEventListener("pointermove", event => {
+        if (!state) return;
+        const { index, box } = indexAt(canvas, event.clientX);
+        const span = box.width - margin.left - margin.right;
+        const x = canvas.offsetLeft + margin.left + span * index / (phases.length - 1);
+        guide.style.left = `${x}px`;
+        guide.style.top = `${canvas.offsetTop + margin.top}px`;
+        guide.style.height = `${box.height - margin.top - margin.bottom}px`;
+        const metric = figure.dataset.metric;
+        const multiplier = metric === "r_q95" ? 1 : 100;
+        const format = metric === "r_q95" ? two : one;
+        const rows = state.boundaries.map(id => {
+          const values = data.boundaries[id][state.level].metrics[metric];
+          const prefix = state.boundaries.length > 1 ? `${labels[id]}  ` : "";
+          return `${prefix}median ${format.format(values.median[index] * multiplier)}  seed ${data.seed} ${format.format(values.seed[index] * multiplier)}`;
+        });
+        tip.replaceChildren(...[`Phase ${phases[index]}`, ...rows].map((text, i) => {
+          const line = document.createElement("span");
+          line.textContent = text;
+          if (i === 0) line.className = "curve-tip-head";
+          return line;
+        }));
+        guide.hidden = false;
+        tip.hidden = false;
+        const flip = x > figure.clientWidth * 0.55;
+        tip.style.left = flip ? "auto" : `${x + 8}px`;
+        tip.style.right = flip ? `${figure.clientWidth - x + 8}px` : "auto";
+        tip.style.top = `${canvas.offsetTop + margin.top}px`;
+      });
+      canvas.addEventListener("pointerleave", () => {
+        guide.hidden = true;
+        tip.hidden = true;
+      });
+      canvas.addEventListener("click", event => {
+        if (onPick) onPick(indexAt(canvas, event.clientX).index);
+      });
+    }
 
     return (level, boundaries, phaseIndex) => {
+      state = { level, boundaries };
       const currentKey = [level, ...boundaries].join(" ");
       if (legendKey !== currentKey) {
         const items = [];

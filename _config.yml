@@ -44,6 +44,8 @@ sphinx:
       - book.css
     html_logo: &site_mark media/logo/softened-wall.svg
     html_favicon: *site_mark
+    html_context:
+      default_mode: light
     html_theme_options:
       logo:
         text: *book_title

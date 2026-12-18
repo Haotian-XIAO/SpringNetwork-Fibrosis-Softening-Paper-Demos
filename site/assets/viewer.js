@@ -402,11 +402,10 @@
     });
   }
 
-  async function startHistology(manifest, loadBoundary, render) {
-    const status = histology.querySelector("[data-histology-status]");
+  async function paintSnapshots(root, manifest, loadBoundary, render) {
     const level = String(Math.max(...manifest.levels));
     const frame = await loadBoundary("fixed_boundary");
-    const canvases = [...histology.querySelectorAll("[data-snapshot]")];
+    const canvases = [...root.querySelectorAll("[data-snapshot]")];
     const states = canvases.map(canvas => {
       const { branch, phase, field } = canvas.dataset;
       return frame(level, branch, manifest.phases.indexOf(Number(phase)), field);
@@ -414,9 +413,13 @@
     const repaint = () => canvases.forEach((canvas, i) => render(canvas, states[i], canvases[i].dataset.field));
     const resize = new ResizeObserver(repaint);
     for (const canvas of canvases) resize.observe(canvas);
-    classLegend(histology.querySelector("[data-histology-legend]"), manifest.classes);
-    status.textContent = "";
     repaint();
+  }
+
+  async function startHistology(manifest, loadBoundary, render) {
+    await paintSnapshots(histology, manifest, loadBoundary, render);
+    classLegend(histology.querySelector("[data-histology-legend]"), manifest.classes);
+    histology.querySelector("[data-histology-status]").textContent = "";
   }
 
   async function startCover(manifest, loadBoundary, render) {

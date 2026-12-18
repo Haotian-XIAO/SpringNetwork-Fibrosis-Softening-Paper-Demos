@@ -152,7 +152,7 @@ nav a[aria-current] { color: var(--ink); border-color: var(--ink); }
 }
 
 /* How the model works */
-.model-intro { margin: 2.6rem 0 3.2rem; counter-reset: model; }
+.model-intro { margin-top: 1.2rem; counter-reset: model; }
 .model-title { margin-bottom: .4rem; font-family: var(--mono); font-size: .74rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .model-row { margin: 1.6rem 0 .9rem; color: var(--ink); font-family: var(--serif); font-size: 1.25rem; }
 .model-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.8rem 1.6rem; margin: 0; padding: 0; list-style: none; }
@@ -179,12 +179,10 @@ nav a[aria-current] { color: var(--ink); border-color: var(--ink); }
 }
 
 /* Hypothesis strip */
-.hypothesis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
+.hypothesis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; max-width: 860px; }
 .hypothesis-card { display: flex; flex-direction: column; gap: .7rem; }
-.hypothesis-card img, .hypothesis-plot { width: 100%; height: clamp(150px, 14vw, 196px); border-radius: 4px; }
+.hypothesis-card img { width: 100%; height: clamp(180px, 18vw, 260px); border-radius: 4px; }
 .hypothesis-card img { object-fit: cover; }
-.hypothesis-plot { padding: .5rem .6rem .2rem; background: var(--surface); border: 1px solid var(--line); }
-.hypothesis-plot canvas { height: 100%; }
 .hypothesis-card figcaption { color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .chapter .hypothesis { margin-top: 2.4rem; }
 .credit { margin-top: 1rem; color: var(--faint); font-size: .76rem; letter-spacing: .01em; }

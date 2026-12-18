@@ -307,7 +307,7 @@
       const phase = Number(slider.value);
       const phaseIndex = phases.indexOf(phase);
       output.value = number.format(phase);
-      drawModulus(modulus, manifest, Number(level.value));
+      if (modulus) drawModulus(modulus, manifest, Number(level.value));
       for (const { canvas, boundary: id, branch } of panes) {
         canvas.setAttribute("aria-label", `${boundaryLabels[id]} ${branchLabels[branch].toLowerCase()} ${fieldLabels[field.value].toLowerCase()} at phase ${phase}`);
         if (!ready.has(id)) continue;
@@ -383,7 +383,7 @@
     });
     const resize = new ResizeObserver(queuePaint);
     resize.observe(grid);
-    resize.observe(modulus);
+    if (modulus) resize.observe(modulus);
 
     updateLegend();
     updateBoundaries();

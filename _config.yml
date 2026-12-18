@@ -1,6 +1,11 @@
 title: &book_title "Fibroblastic foci soft matter in a spring model"
 author: "[AUTHORS]"
 only_build_toc_files: true
+exclude_patterns:
+  - _build_inputs
+  - _site
+  - reproduce-downloads
+  - viewer
 
 execute:
   execute_notebooks: "off"
@@ -17,7 +22,22 @@ html:
 sphinx:
   recursive_update: true
   config:
+    # Preserve the book extensions while disabling the unused CDN loader.
+    extensions:
+      - sphinx_togglebutton
+      - sphinx_copybutton
+      - myst_nb
+      - jupyter_book
+      - sphinx_comments
+      - sphinx_external_toc
+      - sphinx.ext.intersphinx
+      - sphinx_design
+      - sphinx_book_theme
+    nb_code_prompt_show: Show code
+    nb_code_prompt_hide: Hide code
     myst_heading_anchors: 2
+    html_extra_path:
+      - reproduce-downloads
     html_static_path:
       - media
     html_css_files:

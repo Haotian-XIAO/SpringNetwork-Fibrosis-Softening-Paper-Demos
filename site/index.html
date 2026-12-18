@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fibroblastic foci soft matter in a spring model</title>
+  <link rel="icon" href="media/logo/softened-wall.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/curves.js"></script>
+  <script defer src="assets/viewer.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./">
+        <img src="media/logo/softened-wall.svg" width="38" height="38" alt="">
+        <span>Fibroblastic foci soft matter in a spring model</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="./" aria-current="page">Home</a>
+        <a href="histology.html">Histology and model</a>
+        <a href="reproduce/">Reproduce the paper</a>
+        <a href="cite.html">Cite</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" id="the-question" aria-labelledby="fibroblastic-foci-soft-matter-in-a-spring-model">
+      <h1 id="fibroblastic-foci-soft-matter-in-a-spring-model">Fibroblastic foci soft matter in a spring model</h1>
+      <p class="lead">Does the soft early phase of fibroblastic foci change how alveoli remodel in pulmonary fibrosis? A spring network of 1,000 alveoli is run with and without a transient softening of stiff walls.</p>
+      <p class="finding">Softening first preserves alveoli. With fixed boundaries, more alveoli collapse later and the most distended ones grow larger. With constant force, collapse stays lower.</p>
+    </section>
+
+    <section class="hypothesis" id="the-model" aria-label="Softening hypothesis">
+      <figure class="hypothesis-card">
+        <img src="media/histology/figure-4d.jpg" width="428" height="341" alt="An early fibroblastic focus stained with Alcian blue">
+        <figcaption>An early fibroblastic focus is rich in proteoglycans and soft.</figcaption>
+      </figure>
+      <figure class="hypothesis-card">
+        <img src="media/histology/figure-4g.jpg" width="627" height="390" alt="An arrow points to a late fibroblastic focus">
+        <figcaption>A late fibroblastic focus is made of dense collagen and stiff.</figcaption>
+      </figure>
+      <figure class="hypothesis-card">
+        <div class="hypothesis-plot">
+          <canvas data-modulus role="img" aria-label="Relative Young’s modulus over the phases"></canvas>
+        </div>
+        <figcaption>In the model, a stiff wall softens once, stays soft for 150 phases and then slowly stiffens again.</figcaption>
+      </figure>
+    </section>
+    <p class="credit">Courtesy of Drs V Thomas de Monpréville &amp; JF Bernaudin. Hôpital Marie Lannelongue France</p>
+
+    <section class="viewer" id="explore-the-model" data-viewer tabindex="0" aria-labelledby="viewer-title">
+      <h2 id="viewer-title">Explore the spring network</h2>
+      <div class="controls">
+        <label>Softening
+          <select data-level disabled></select>
+        </label>
+        <label>Boundary condition
+          <select data-boundary disabled>
+            <option value="fixed_boundary">Fixed boundaries</option>
+            <option value="constant_force">Constant force</option>
+            <option value="both">Both conditions</option>
+          </select>
+        </label>
+        <label>Field
+          <select data-field disabled>
+            <option value="classes">Size class</option>
+            <option value="stress">Wall stress</option>
+            <option value="strain">Wall strain</option>
+          </select>
+        </label>
+        <div class="playback">
+          <button type="button" class="play" data-play disabled>Play</button>
+          <div class="phase-control">
+            <label for="phase">Phase <output id="current-phase" for="phase"></output></label>
+            <input id="phase" type="range" disabled>
+          </div>
+        </div>
+      </div>
+      <p class="status" data-viewer-status role="status">Loading the saved snapshots.</p>
+
+      <div class="explore-grid">
+        <div class="networks">
+          <div class="network-grid" data-networks></div>
+          <div class="legends" data-network-legend></div>
+          <p class="note">Networks show seed 1001. Its early effect is among the strongest of the 100 seeds.</p>
+          <p class="note" data-force-note hidden>With constant force the network shrinks to about half its area before phase 0.</p>
+        </div>
+
+        <section class="curves" data-curves aria-labelledby="curves-title">
+          <h3 id="curves-title">With minus without softening, 100 seeds</h3>
+          <p class="status" data-curve-status role="status">Loading the paired differences.</p>
+          <div class="legends" data-curve-legend></div>
+          <div class="curve-grid">
+            <figure data-metric="frac_preserved">
+              <h4>Preserved alveoli</h4>
+              <canvas role="img" aria-label="Difference in the fraction of preserved alveoli by phase"></canvas>
+            </figure>
+            <figure data-metric="frac_contracted">
+              <h4>Contracted alveoli</h4>
+              <canvas role="img" aria-label="Difference in the fraction of contracted alveoli by phase"></canvas>
+            </figure>
+            <figure data-metric="con_largest_patch_frac">
+              <h4>Largest collapsed area</h4>
+              <canvas role="img" aria-label="Difference in the largest continuous collapsed area as a fraction of tissue by phase"></canvas>
+            </figure>
+            <figure data-metric="r_q95">
+              <h4>Most distended alveoli</h4>
+              <canvas role="img" aria-label="Difference in the 95th percentile of normalised alveolar area by phase"></canvas>
+            </figure>
+          </div>
+          <p class="note">Thick line and band give the median and interquartile range. The thin line is seed 1001. Green marks phases 1 to 150, while softened walls stay soft.</p>
+        </section>
+      </div>
+      <noscript><p>Enable JavaScript to use the viewer and curves.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="shell footer" id="reproduce-the-paper">
+    <a href="reproduce/">Reproduce the paper</a>
+    <a id="citation" href="cite.html">Cite this companion</a>
+  </footer>
+</body>
+</html>

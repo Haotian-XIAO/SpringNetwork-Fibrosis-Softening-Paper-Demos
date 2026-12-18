@@ -2,6 +2,7 @@ _build_inputs/
 external/
 experiment_results/
 _build/
+_site/
 .venv/
 .DS_Store
 __pycache__/

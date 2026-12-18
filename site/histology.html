@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histology and model | Fibroblastic foci soft matter in a spring model</title>
+  <link rel="icon" href="media/logo/softened-wall.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/viewer.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./">
+        <img src="media/logo/softened-wall.svg" width="38" height="38" alt="">
+        <span>Fibroblastic foci soft matter in a spring model</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="./">Home</a>
+        <a href="histology.html" aria-current="page">Histology and model</a>
+        <a href="reproduce/">Reproduce the paper</a>
+        <a href="cite.html">Cite</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" data-histology>
+    <section class="intro" aria-labelledby="histology-title">
+      <h1 id="histology-title">Histology and model</h1>
+      <p class="lead">Each lung explant panel with usual interstitial pneumonia sits next to a model state with a similar pattern. The match is visual only. The model is fixed boundaries at 75% softening, seed 1001.</p>
+      <p class="credit">Courtesy of Drs V Thomas de Monpréville &amp; JF Bernaudin. Hôpital Marie Lannelongue France</p>
+    </section>
+
+    <p class="status" data-histology-status role="status">Loading the model snapshots.</p>
+    <div class="legends" data-histology-legend></div>
+    <section class="comparison">
+      <h2>Heterogeneity</h2>
+      <div class="comparison-grid">
+        <div class="histology-images">
+          <figure>
+            <img src="media/histology/figure-4a.jpg" width="429" height="373" alt="Red collagen staining beside preserved lung tissue">
+            <figcaption>Sirius red stain</figcaption>
+          </figure>
+          <figure>
+            <img src="media/histology/figure-4b.jpg" width="372" height="373" alt="The same tissue in greyscale">
+            <figcaption>Greyscale view</figcaption>
+          </figure>
+        </div>
+        <div class="model-pair">
+          <figure class="comparison-model">
+            <canvas data-snapshot data-branch="control" data-phase="0" data-field="classes" role="img" aria-label="Contracted, preserved and enlarged alveoli at the start of the model"></canvas>
+            <figcaption>Phase 0</figcaption>
+          </figure>
+        </div>
+      </div>
+      <p>Dense fibrosis sits next to preserved tissue. The model also starts with contracted, preserved and enlarged alveoli side by side.</p>
+    </section>
+
+    <section class="comparison">
+      <h2>Collapse near fibroblastic foci</h2>
+      <div class="comparison-grid">
+        <div class="histology-images">
+          <figure>
+            <img src="media/histology/figure-4i.jpg" width="627" height="373" loading="lazy" alt="A collapsed region marked with a star beside a fibroblastic focus marked with an arrow">
+            <figcaption>Masson trichrome</figcaption>
+          </figure>
+        </div>
+        <div class="model-pair">
+          <figure class="comparison-model">
+            <canvas data-snapshot data-branch="control" data-phase="600" data-field="classes" role="img" aria-label="Final model state without softening"></canvas>
+            <figcaption>Without softening, phase 600</figcaption>
+          </figure>
+          <figure class="comparison-model">
+            <canvas data-snapshot data-branch="softening" data-phase="600" data-field="classes" role="img" aria-label="Final model state with softening and larger collapsed areas"></canvas>
+            <figcaption>With softening, phase 600</figcaption>
+          </figure>
+        </div>
+      </div>
+      <p>Collapsed alveoli lie next to a fibroblastic focus. In the model, softening leaves larger collapsed areas by phase 600.</p>
+    </section>
+
+    <section class="comparison">
+      <h2>Distended airspaces</h2>
+      <div class="comparison-grid">
+        <div class="histology-images">
+          <figure>
+            <img src="media/histology/figure-4j.jpg" width="574" height="373" loading="lazy" alt="Enlarged airspaces outlined by collagen stained red">
+            <figcaption>Sirius red stain</figcaption>
+          </figure>
+          <figure>
+            <img src="media/histology/figure-4b.jpg" width="372" height="373" loading="lazy" alt="Arrows point to distended airspaces along the edge of fibrotic tissue">
+            <figcaption>Arrows mark distended airspaces</figcaption>
+          </figure>
+        </div>
+        <div class="model-pair">
+          <figure class="comparison-model">
+            <canvas data-snapshot data-branch="control" data-phase="600" data-field="distended" role="img" aria-label="Distended alveoli without softening at phase 600"></canvas>
+            <figcaption>Without softening, phase 600</figcaption>
+          </figure>
+          <figure class="comparison-model">
+            <canvas data-snapshot data-branch="softening" data-phase="600" data-field="distended" role="img" aria-label="Distended alveoli with softening at phase 600"></canvas>
+            <figcaption>With softening, phase 600</figcaption>
+          </figure>
+        </div>
+      </div>
+      <p>Distended airspaces lie at the margin of fibrosis. In the model, alveoli above 2.5 times the normal area are shown in orange. Softening gives more of them.</p>
+    </section>
+
+    <noscript><p>Enable JavaScript to see the model snapshots.</p></noscript>
+  </main>
+
+  <footer class="shell footer">
+    <a href="./">Explore the spring network</a>
+    <a href="cite.html">Cite this companion</a>
+  </footer>
+</body>
+</html>

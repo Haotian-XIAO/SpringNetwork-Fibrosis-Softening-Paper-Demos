@@ -34,13 +34,16 @@ jobs:
       - name: Build Jupyter Book
         run: jupyter-book build . --warningiserror
 
+      - name: Assemble site
+        run: python tools/assemble_site.py
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: _build/html
+          path: _site/
 
   deploy:
     environment:

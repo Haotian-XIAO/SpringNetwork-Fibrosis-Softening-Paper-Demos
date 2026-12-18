@@ -1,27 +1,6 @@
 (() => {
   "use strict";
 
-  // Step-by-step section: the step in the middle of the viewport picks the picture on the right.
-  const steps = document.querySelector("[data-steps]");
-  if (steps) {
-    const items = [...steps.querySelectorAll("[data-step]")];
-    const stages = [...steps.querySelectorAll("[data-stage]")];
-    const show = index => {
-      items.forEach(item => item.classList.toggle("is-active", Number(item.dataset.step) === index));
-      stages.forEach(stage => stage.classList.toggle("is-active", Number(stage.dataset.stage) === index));
-    };
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) show(Number(entry.target.dataset.step));
-      }
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    for (const item of items) {
-      observer.observe(item);
-      item.addEventListener("click", () => show(Number(item.dataset.step)));
-      item.addEventListener("focus", () => show(Number(item.dataset.step)));
-    }
-  }
-
   // Click a histology picture to see it larger.
   const pictures = document.querySelectorAll("img[data-zoom]");
   if (pictures.length) {

@@ -21,7 +21,7 @@
     return response;
   }
 
-  function fitCanvas(canvas, clear = true) {
+  function fitCanvas(canvas) {
     const { width, height } = canvas.getBoundingClientRect();
     const scale = window.devicePixelRatio || 1;
     const pixelWidth = Math.round(width * scale);
@@ -31,7 +31,7 @@
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     const ctx = canvas.getContext("2d");
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    if (clear) ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(0, 0, width, height);
     return { ctx, width, height };
   }
 
@@ -120,11 +120,10 @@
     const { edges, cells } = manifest.geometry;
     const classes = Object.values(manifest.classes);
     const palettes = Object.fromEntries(Object.entries(manifest.colourScales).map(([field, scale]) => [field, palette(scale)]));
-    return (canvas, frame, field, outline = "#ffffff", alpha = 1) => {
-      const size = fitCanvas(canvas, alpha === 1);
+    return (canvas, frame, field, outline = "#ffffff") => {
+      const size = fitCanvas(canvas);
       if (!size) return;
       const { ctx, width, height } = size;
-      ctx.globalAlpha = alpha;
       const spanX = bounds.high[0] - bounds.low[0];
       const spanY = bounds.high[1] - bounds.low[1];
       const scale = Math.min((width - 20) / spanX, (height - 20) / spanY);
@@ -164,30 +163,6 @@
           ctx.stroke();
         }
       }
-      ctx.globalAlpha = 1;
-    };
-  }
-
-  // Blend from the frame on screen to the next saved frame. Only saved states are drawn.
-  function makeCrossfade(render) {
-    let token = 0;
-    return {
-      cancel() { token += 1; },
-      run(items, duration, outline) {
-        const id = ++token;
-        const start = performance.now();
-        const step = now => {
-          if (id !== token) return;
-          const t = Math.min(1, (now - start) / duration);
-          const eased = t * t * (3 - 2 * t);
-          for (const { canvas, from, to, field } of items) {
-            render(canvas, from, field, outline);
-            if (eased > 0) render(canvas, to, field, outline, eased);
-          }
-          if (t < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      },
     };
   }
 
@@ -316,8 +291,6 @@
     let request = 0;
     let pendingPaint = 0;
     let charts = null;
-    let shown = new Map();
-    const fader = makeCrossfade(render);
 
     for (const value of manifest.levels) level.add(new Option(`${value}%`, value));
     level.value = String(Math.max(...manifest.levels));
@@ -335,23 +308,11 @@
       const phaseIndex = phases.indexOf(phase);
       output.value = number.format(phase);
       drawModulus(modulus, manifest, Number(level.value));
-      const fades = [];
-      const next = new Map();
-      fader.cancel();
       for (const { canvas, boundary: id, branch } of panes) {
         canvas.setAttribute("aria-label", `${boundaryLabels[id]} ${branchLabels[branch].toLowerCase()} ${fieldLabels[field.value].toLowerCase()} at phase ${phase}`);
         if (!ready.has(id)) continue;
-        const frame = ready.get(id)(level.value, branch, phaseIndex, field.value);
-        const previous = shown.get(canvas);
-        next.set(canvas, { frame, field: field.value });
-        if (timer !== null && previous && previous.field === field.value) {
-          fades.push({ canvas, from: previous.frame, to: frame, field: field.value });
-        } else {
-          render(canvas, frame, field.value);
-        }
+        render(canvas, ready.get(id)(level.value, branch, phaseIndex, field.value), field.value);
       }
-      shown = next;
-      if (fades.length) fader.run(fades, 320);
       if (charts) charts(level.value, selectedBoundaries, phaseIndex);
     }
 
@@ -384,7 +345,7 @@
         slider.value = next;
         queuePaint();
         if (next === last) stopPlayback();
-      }, 420);
+      }, 350);
     }
 
     async function updateBoundaries() {
@@ -468,17 +429,11 @@
     let index = still ? phases.length - 1 : 0;
     let visible = true;
     let hold = 0;
-    let current = null;
-    const fader = makeCrossfade(render);
-    const paint = (fade = false) => {
-      const next = frame(level, "softening", index, "classes");
-      fader.cancel();
-      if (fade && current) fader.run([{ canvas, from: current, to: next, field: "classes" }], 380, "#0d1214");
-      else render(canvas, next, "classes", "#0d1214");
-      current = next;
+    const paint = () => {
+      render(canvas, frame(level, "softening", index, "classes"), "classes", "#0d1214");
       label.textContent = number.format(phases[index]);
     };
-    new ResizeObserver(() => paint()).observe(canvas);
+    new ResizeObserver(paint).observe(canvas);
     paint();
     if (still) return;
     new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }).observe(canvas);
@@ -492,8 +447,8 @@
       } else {
         index += 1;
       }
-      paint(true);
-    }, 460);
+      paint();
+    }, 420);
   }
 
   fetchAsset("manifest.json").then(response => response.json()).then(manifest => {

@@ -151,32 +151,15 @@ nav a[aria-current] { color: var(--ink); border-color: var(--ink); }
   line-height: 1.5;
 }
 
-/* Step-by-step question */
-.steps { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; margin: 2.6rem 0 3rem; }
-.step-list { margin: 0; padding: 0; list-style: none; }
-.step {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 48vh;
-  padding-left: 1.5rem;
-  border-left: 2px solid var(--line);
-  cursor: pointer;
-  transition: border-color .4s;
-}
-.step:focus-visible { outline-offset: -2px; }
-.step-word { font-family: var(--serif); font-size: clamp(2.6rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -.02em; color: #d3cfc6; transition: color .4s; }
-.step p { max-width: 34ch; margin-top: .9rem; color: var(--faint); font-size: 1.05rem; transition: color .4s; }
-.step.is-active { border-color: var(--accent); }
-.step.is-active .step-word { color: var(--ink); }
-.step.is-active p { color: #34434a; }
-.step-stage { position: sticky; top: calc(50vh - 230px); }
-.stage-frame { position: relative; height: clamp(300px, 30vw, 420px); overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
-.stage-item { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
-.stage-item.is-active { z-index: 1; opacity: 1; }
-.stage-item img { width: 100%; height: 100%; object-fit: cover; }
-.stage-plot { padding: 1.4rem 1.6rem 1rem; }
-.stage-plot canvas { height: 100%; }
+/* Hypothesis strip */
+.hypothesis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
+.hypothesis-card { display: flex; flex-direction: column; gap: .7rem; }
+.hypothesis-card img, .hypothesis-plot { width: 100%; height: clamp(150px, 14vw, 196px); border-radius: 4px; }
+.hypothesis-card img { object-fit: cover; }
+.hypothesis-plot { padding: .5rem .6rem .2rem; background: var(--surface); border: 1px solid var(--line); }
+.hypothesis-plot canvas { height: 100%; }
+.hypothesis-card figcaption { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.chapter .hypothesis { margin-top: 2.4rem; }
 .credit { margin-top: 1rem; color: var(--faint); font-size: .76rem; letter-spacing: .01em; }
 
 /* Enlarged pictures */
@@ -392,7 +375,5 @@ main[data-histology] > .legends { margin: 0 0 1.6rem; }
 
 @media (max-width: 735px) {
   .shell { width: calc(100% - 1.8rem); }
-  .steps { grid-template-columns: 1fr; }
-  .step { min-height: 0; padding-block: 1rem; }
-  .step-stage { position: static; }
+  .hypothesis { grid-template-columns: 1fr; gap: 1.2rem; }
 }

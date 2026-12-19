@@ -30,6 +30,67 @@
     update();
   }
 
+  // The question stage steps through the histology on its own until the reader picks a step.
+  const stage = document.querySelector("[data-stage]");
+  if (stage) {
+    const tabs = [...stage.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+    const seconds = Number(stage.dataset.stepSeconds) || 8;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    stage.style.setProperty("--q-step", `${seconds}s`);
+    let current = 0;
+    let auto = !still.matches;
+    let inView = false;
+    let timer = null;
+    const svgs = panel => [...panel.querySelectorAll("svg")];
+    const play = () => {
+      clearTimeout(timer);
+      const tab = tabs[current];
+      tab.classList.remove("is-running");
+      panels.forEach((panel, index) => {
+        for (const svg of svgs(panel)) {
+          if (index !== current || !inView) svg.pauseAnimations();
+          else if (still.matches) { svg.pauseAnimations(); svg.setCurrentTime(Number(svg.dataset.still) || 0); }
+          else { svg.setCurrentTime(0); svg.unpauseAnimations(); }
+        }
+      });
+      if (auto && inView && !still.matches) {
+        void tab.offsetWidth;
+        tab.classList.add("is-running");
+        timer = setTimeout(() => show((current + 1) % tabs.length), seconds * 1000);
+      }
+    };
+    const show = index => {
+      current = index;
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (!on) tab.classList.remove("is-running");
+        panels[i].hidden = !on;
+      });
+      play();
+    };
+    const pick = index => { auto = false; show(index); };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => pick(i));
+      tab.addEventListener("keydown", event => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const next = (i + step + tabs.length) % tabs.length;
+        pick(next);
+        tabs[next].focus();
+      });
+    });
+    new IntersectionObserver(entries => {
+      const visible = entries[entries.length - 1].isIntersecting;
+      if (visible !== inView) { inView = visible; play(); }
+    }, { threshold: 0.35 }).observe(stage);
+    still.addEventListener("change", () => { if (still.matches) auto = false; play(); });
+    show(0);
+  }
+
   // Click a histology picture to see it larger.
   const pictures = document.querySelectorAll("img[data-zoom]");
   if (pictures.length) {

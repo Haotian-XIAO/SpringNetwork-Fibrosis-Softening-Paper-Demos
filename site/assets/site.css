@@ -179,12 +179,6 @@ nav a[aria-current] { color: var(--ink); border-color: var(--ink); }
 }
 
 /* Hypothesis strip */
-.hypothesis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; max-width: 860px; }
-.hypothesis-card { display: flex; flex-direction: column; gap: .7rem; }
-.hypothesis-card img { width: 100%; height: clamp(180px, 18vw, 260px); border-radius: 4px; }
-.hypothesis-card img { object-fit: cover; }
-.hypothesis-card figcaption { color: var(--muted); font-size: .9rem; line-height: 1.5; }
-.chapter .hypothesis { margin-top: 2.4rem; }
 .credit { margin-top: 1rem; color: var(--faint); font-size: .76rem; letter-spacing: .01em; }
 
 /* Enlarged pictures */
@@ -402,6 +396,13 @@ main[data-histology] > .legends { margin: 0 0 1.6rem; }
 
 @media (max-width: 735px) {
   .shell { width: calc(100% - 1.8rem); }
-  .hypothesis { grid-template-columns: 1fr; gap: 1.2rem; }
   .model-grid { grid-template-columns: 1fr; }
 }
+
+/* The question, histology cards */
+.q-figure { position: relative; background: #f4f1ea; }
+.q-figure img, .q-figure .q-mark { position: absolute; inset: 0; width: 100%; height: 100%; }
+.q-figure img { object-fit: cover; cursor: zoom-in; }
+.q-figure .q-mark { pointer-events: none; }
+.q-stain { position: absolute; left: .45rem; bottom: .45rem; padding: .12rem .4rem; border-radius: 2px; background: rgba(255,255,255,.9); color: var(--muted); font-family: var(--mono); font-size: .64rem; letter-spacing: .06em; pointer-events: none; }
+.q-intro .model-card p a { color: var(--accent); }

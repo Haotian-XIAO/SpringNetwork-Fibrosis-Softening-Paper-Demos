@@ -158,7 +158,7 @@
         const rows = state.boundaries.map(id => {
           const values = data.boundaries[id][state.level].metrics[metric];
           const prefix = state.boundaries.length > 1 ? `${labels[id]}  ` : "";
-          return `${prefix}median ${format.format(values.median[index] * multiplier)}  seed ${data.seed} ${format.format(values.seed[index] * multiplier)}`;
+          return `${prefix}median ${format.format(values.median[index] * multiplier)}  seed ${state.seed} ${format.format(values.seeds[state.seed][index] * multiplier)}`;
         });
         tip.replaceChildren(...[`Phase ${phases[index]}`, ...rows].map((text, i) => {
           const line = document.createElement("span");
@@ -182,8 +182,10 @@
       });
     }
 
-    return (level, boundaries, phaseIndex) => {
-      state = { level, boundaries };
+    return (level, boundaries, phaseIndex, seed) => {
+      // A readout left open from another seed would show stale values.
+      if (state && state.seed !== seed) root.querySelectorAll(".curve-tip, .curve-guide").forEach(node => { node.hidden = true; });
+      state = { level, boundaries, seed };
       const currentKey = [level, ...boundaries].join(" ");
       if (legendKey !== currentKey) {
         const items = [];
@@ -203,7 +205,8 @@
         const multiplier = metric === "r_q95" ? 1 : 100;
         const series = boundaries.map(id => {
           const summary = data.boundaries[id][level];
-          return { id, crossover: summary.crossover, ...summary.metrics[metric] };
+          const { median, q1, q3, seeds } = summary.metrics[metric];
+          return { id, crossover: summary.crossover, median, q1, q3, seed: seeds[seed] };
         });
         drawChart(figure, data, series, phaseIndex, multiplier, fitCanvas);
       }

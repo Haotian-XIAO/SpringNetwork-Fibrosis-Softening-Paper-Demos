@@ -7,6 +7,8 @@
   if (!viewer && !histology) return;
 
   const assetUrl = new URL("../media/viewer/", document.currentScript.src);
+  // The script's version query also tags the data files, so a new release never mixes with cached data.
+  const assetVersion = new URL(document.currentScript.src).search;
   const boundaryLabels = { fixed_boundary: "Fixed boundaries", constant_force: "Constant force" };
   const branchLabels = { control: "Without softening", softening: "With softening" };
   const fieldLabels = { classes: "Size class", stress: "Wall stress", strain: "Wall strain" };
@@ -15,8 +17,12 @@
   // Alveoli above this multiple of the normal area are drawn as distended on the histology page.
   const DISTENDED = 2.5;
 
-  async function fetchAsset(name) {
-    const response = await fetch(new URL(name, assetUrl));
+  // Seed 1001 is the paper seed, stored at the top of the viewer folder; other seeds have their own folder.
+  const PAPER_SEED = "1001";
+  const seedFolder = seed => (seed === PAPER_SEED ? "" : `seed-${seed}/`);
+
+  async function fetchAsset(name, folder = "") {
+    const response = await fetch(new URL(folder + name + assetVersion, assetUrl));
     if (!response.ok) throw new Error(`Viewer asset ${name} returned HTTP ${response.status}.`);
     return response;
   }
@@ -76,12 +82,12 @@
     };
   }
 
-  function makeLoader(manifest) {
+  function makeLoader(manifest, folder = "") {
     const cache = new Map();
     return boundary => {
       if (!cache.has(boundary)) {
         const header = manifest.boundaries[boundary];
-        const request = fetchAsset(header.binary).then(async response => {
+        const request = fetchAsset(header.binary, folder).then(async response => {
           const compressed = await response.blob();
           if (compressed.size !== header.compressedByteLength) throw new Error("Incomplete compressed viewer data.");
           const stream = compressed.stream().pipeThrough(new DecompressionStream("gzip"));
@@ -267,8 +273,9 @@
     canvas.setAttribute("aria-label", `Relative Young’s modulus over the phases at ${level}% softening`);
   }
 
-  function startViewer(manifest, loadBoundary, render) {
+  function startViewer(manifest, loadSeed) {
     const get = selector => viewer.querySelector(selector);
+    const seedSelect = get("[data-seed]");
     const level = get("[data-level]");
     const boundary = get("[data-boundary]");
     const field = get("[data-field]");
@@ -291,6 +298,7 @@
     let request = 0;
     let pendingPaint = 0;
     let charts = null;
+    let source = null;
 
     for (const value of manifest.levels) level.add(new Option(`${value}%`, value));
     level.value = String(Math.max(...manifest.levels));
@@ -300,7 +308,7 @@
     slider.max = last;
     slider.step = step;
     slider.value = first;
-    for (const control of [level, boundary, field, slider]) control.disabled = false;
+    for (const control of [level, boundary, field, slider, seedSelect]) control.disabled = false;
 
     function paint() {
       pendingPaint = 0;
@@ -311,9 +319,9 @@
       for (const { canvas, boundary: id, branch } of panes) {
         canvas.setAttribute("aria-label", `${boundaryLabels[id]} ${branchLabels[branch].toLowerCase()} ${fieldLabels[field.value].toLowerCase()} at phase ${phase}`);
         if (!ready.has(id)) continue;
-        render(canvas, ready.get(id)(level.value, branch, phaseIndex, field.value), field.value);
+        source.render(canvas, ready.get(id)(level.value, branch, phaseIndex, field.value), field.value);
       }
-      if (charts) charts(level.value, selectedBoundaries, phaseIndex);
+      if (charts) charts(level.value, selectedBoundaries, phaseIndex, seedSelect.value);
     }
 
     function queuePaint() {
@@ -358,7 +366,11 @@
       status.textContent = "Loading the saved snapshots.";
       queuePaint();
       try {
-        const readers = await Promise.all(selectedBoundaries.map(async id => [id, await loadBoundary(id)]));
+        const next = await loadSeed(seedSelect.value);
+        if (latest !== request) return;
+        source = next;
+        ready = new Map();
+        const readers = await Promise.all(selectedBoundaries.map(async id => [id, await source.loadBoundary(id)]));
         if (latest !== request) return;
         ready = new Map(readers);
         play.disabled = false;
@@ -372,6 +384,7 @@
     }
 
     boundary.addEventListener("change", updateBoundaries);
+    seedSelect.addEventListener("change", updateBoundaries);
     level.addEventListener("change", queuePaint);
     field.addEventListener("change", () => { updateLegend(); queuePaint(); });
     slider.addEventListener("input", queuePaint);
@@ -454,12 +467,25 @@
     }, 420);
   }
 
-  fetchAsset("manifest.json").then(response => response.json()).then(manifest => {
-    if (manifest.version !== 1) throw new Error("Unsupported viewer data format.");
-    const loadBoundary = makeLoader(manifest);
-    const render = makeRenderer(manifest);
+  const seeds = new Map();
+  const loadSeed = seed => {
+    if (!seeds.has(seed)) {
+      const folder = seedFolder(seed);
+      const request = fetchAsset("manifest.json", folder).then(response => response.json()).then(manifest => {
+        if (manifest.version !== 1 || String(manifest.seed) !== seed) throw new Error("Unsupported viewer data format.");
+        return { manifest, loadBoundary: makeLoader(manifest, folder), render: makeRenderer(manifest) };
+      }).catch(error => {
+        seeds.delete(seed);
+        throw error;
+      });
+      seeds.set(seed, request);
+    }
+    return seeds.get(seed);
+  };
+
+  loadSeed(PAPER_SEED).then(({ manifest, loadBoundary, render }) => {
     if (cover) startCover(manifest, loadBoundary, render).catch(error => console.error(error));
-    if (viewer) startViewer(manifest, loadBoundary, render);
+    if (viewer) startViewer(manifest, loadSeed);
     if (histology) return startHistology(manifest, loadBoundary, render);
   }).catch(error => {
     const status = document.querySelector("[data-viewer-status], [data-histology-status]");

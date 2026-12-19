@@ -1,12 +1,12 @@
-# Fibroblastic foci soft matter in a spring model
+# Soft fibroblastic foci in a spring model
 
-Interactive companion to an article in preparation on the transient soft matter of fibroblastic foci in progressive pulmonary fibrosis. Fibroblastic foci are first rich in soft matrix and later become rich in collagen and stiffen. The article asks how this transient soft phase changes the architecture of the surrounding alveoli, using a two-dimensional spring model in which each hexagon is one alveolus and each wall is a spring.
+Interactive companion to an article in preparation on the transient soft phase of fibroblastic foci in progressive pulmonary fibrosis. Fibroblastic foci are first rich in soft matrix and later become rich in collagen and stiffen. The article asks how this transient soft phase changes the architecture of the surrounding alveoli, using a two-dimensional spring model in which each hexagon is one alveolus and each wall is a spring.
 
 - [Watch the remodelling](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/remodelling.html) at four softening strengths.
 - [Follow alveoli over time](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/tracking.html) in both runs at 75% softening.
 - [Reproduce the paper](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/#reproduce-the-paper) figure by figure, or [run the notebooks](#notebooks) locally.
 
-Each phase is one remodelling step in the model. Phases have no set length in real time. Each seed gives one random starting pattern of fibrosis. The examples on the site use seed 1001.
+Each phase is one remodelling step in the model. Phases have no set length in real time. Each seed gives one random starting pattern of fibrosis. The viewer opens on seed 1026, a typical run whose curves lie closest to the median. Seed 1001, the run shown in the paper figures, can be chosen as well.
 
 ## Notebooks
 

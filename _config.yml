@@ -1,4 +1,4 @@
-title: &book_title "Fibroblastic foci soft matter in a spring model"
+title: &book_title "Soft fibroblastic foci in a spring model"
 author: "[AUTHORS]"
 only_build_toc_files: true
 exclude_patterns:

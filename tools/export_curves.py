@@ -5,13 +5,15 @@ import json
 
 import pandas as pd
 
-from export_viewer import BOUNDARIES, DESTINATION, ROOT, SEED
+from export_viewer import BOUNDARIES, DESTINATION, ROOT, SEED, TYPICAL_SEED
 from snapshot_statistics import MAGNITUDES
 
 
 METRICS = ("frac_preserved", "frac_contracted", "con_largest_patch_frac", "r_q95")
 KEY = ["magnitude", "seed", "phase", "branch"]
 HOLD = {"start": 1, "end": 150}
+# Single-seed lines drawn over the ensemble, the typical seed first.
+EXAMPLES = (TYPICAL_SEED, SEED)
 # Below this early gain in preserved alveoli the curves are flat and no crossover is shown.
 MIN_EARLY_GAIN = 0.01
 
@@ -39,7 +41,7 @@ def paired_differences(boundary):
 
 
 def export():
-    result = {"seed": SEED, "hold": HOLD, "metrics": METRICS, "boundaries": {}}
+    result = {"seeds": list(EXAMPLES), "hold": HOLD, "metrics": METRICS, "boundaries": {}}
     for boundary in BOUNDARIES:
         diffs = paired_differences(boundary)
         phases = sorted(diffs.index.get_level_values("phase").unique().tolist())
@@ -57,7 +59,7 @@ def export():
 
             median = groups.median()
             quartiles = groups.quantile([0.25, 0.75])
-            example = data.xs(SEED, level="seed").reindex(phases)
+            examples = {seed: data.xs(seed, level="seed").reindex(phases) for seed in EXAMPLES}
             levels[str(magnitude)] = {
                 "crossover": crossover(median["frac_preserved"]),
                 "metrics": {
@@ -65,7 +67,7 @@ def export():
                         "median": median[metric].tolist(),
                         "q1": quartiles[metric].xs(0.25, level=1).tolist(),
                         "q3": quartiles[metric].xs(0.75, level=1).tolist(),
-                        "seed": example[metric].tolist(),
+                        "seeds": {str(seed): example[metric].tolist() for seed, example in examples.items()},
                     }
                     for metric in METRICS
                 },

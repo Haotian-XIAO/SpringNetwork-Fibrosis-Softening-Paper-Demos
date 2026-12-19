@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fibroblastic foci soft matter in a spring model</title>
+  <title>Soft fibroblastic foci in a spring model</title>
   <link rel="icon" href="media/logo/softened-wall.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=20261219d">
-  <script defer src="assets/curves.js"></script>
-  <script defer src="assets/viewer.js"></script>
-  <script defer src="assets/site.js?v=20261219d"></script>
+  <link rel="stylesheet" href="assets/site.css?v=20261219e">
+  <script defer src="assets/curves.js?v=20261219e"></script>
+  <script defer src="assets/viewer.js?v=20261219e"></script>
+  <script defer src="assets/site.js?v=20261219e"></script>
 </head>
 <body>
   <header class="masthead masthead-dark">
     <div class="shell masthead-inner">
       <a class="brand" href="./">
         <img src="media/logo/softened-wall.svg" width="38" height="38" alt="">
-        <span>Fibroblastic foci soft matter in a spring model</span>
+        <span>Soft fibroblastic foci in a spring model</span>
       </a>
       <nav aria-label="Main navigation">
         <a href="./" aria-current="page">Home</a>
@@ -162,7 +162,7 @@
     <section class="chapter viewer" id="explore-the-model" data-viewer tabindex="0" aria-labelledby="viewer-title">
       <p class="eyebrow">03 — Explore</p>
       <h2 id="viewer-title">Explore the spring network</h2>
-      <p class="lead">Choose a softening level and a boundary condition, then press Play.</p>
+      <p class="lead">Choose a softening level, a boundary condition and a seed, then press Play.</p>
       <div class="controls">
         <label>Softening
           <select data-level disabled></select>
@@ -179,6 +179,12 @@
             <option value="classes">Size class</option>
             <option value="stress">Wall stress</option>
             <option value="strain">Wall strain</option>
+          </select>
+        </label>
+        <label>Seed
+          <select data-seed disabled>
+            <option value="1026">1026, typical</option>
+            <option value="1001">1001, paper figures</option>
           </select>
         </label>
         <div class="playback">
@@ -198,7 +204,7 @@
         <div class="networks">
           <div class="network-grid" data-networks></div>
           <div class="legends" data-network-legend></div>
-          <p class="note">Networks show seed 1001. Its early effect is among the strongest of the 100 seeds.</p>
+          <p class="note">Seed 1026 is a typical run. Its curves lie closest to the median over all levels and both boundary conditions. Seed 1001 is the run shown in the paper figures. Its early effect is among the strongest of the 100 seeds.</p>
           <p class="note" data-force-note hidden>With constant force the network shrinks to about half its area before phase 0.</p>
         </div>
 
@@ -224,7 +230,7 @@
               <canvas role="img" aria-label="Difference in the 95th percentile of normalised alveolar area by phase"></canvas>
             </figure>
           </div>
-          <p class="note">Thick line and band give the median and interquartile range. The thin line is seed 1001. Green marks phases 1 to 150, while softened walls stay soft.</p>
+          <p class="note">Thick line and band give the median and interquartile range. The thin line is the chosen seed. Green marks phases 1 to 150, while softened walls stay soft.</p>
         </section>
       </div>
       <noscript><p>Enable JavaScript to use the viewer and curves.</p></noscript>

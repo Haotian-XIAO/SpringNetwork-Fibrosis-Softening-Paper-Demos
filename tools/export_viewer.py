@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the saved seed 1001 snapshots for the paper companion."""
+"""Export the saved snapshots of one seed for the paper companion."""
 
 import argparse
 import gzip
@@ -14,23 +14,30 @@ from snapshot_statistics import BOUNDARIES, BRANCHES, CLASSES, MAGNITUDES, class
 
 
 DESTINATION = ROOT / "site/media/viewer"
+# Seed 1001 is the one shown in the paper figures. Its colour scales are used for every exported seed.
 SEED = 1001
+# The typical seed is the one whose paired-difference curves sit closest to the median.
+TYPICAL_SEED = 1026
+
+
+def seed_destination(seed):
+    return DESTINATION if seed == SEED else DESTINATION / f"seed-{seed}"
 FIELDS = ("points", "areas", "stress", "strain", "classes")
 
 
-def seed_directory(raw_root, prefix, magnitude):
+def seed_directory(raw_root, prefix, magnitude, seed_number):
     experiment = raw_root / f"{prefix}_m{magnitude:03d}_n100"
-    matches = sorted(experiment.glob(f"**/seed_{SEED}/common_initial_state.npz"))
+    matches = sorted(experiment.glob(f"**/seed_{seed_number}/common_initial_state.npz"))
     if len(matches) != 1:
-        raise ValueError(f"Expected one seed {SEED} under {experiment}, found {len(matches)}.")
+        raise ValueError(f"Expected one seed {seed_number} under {experiment}, found {len(matches)}.")
     return matches[0].parent
 
 
-def read_config(seed, magnitude):
+def read_config(seed, magnitude, seed_number):
     metadata = json.loads((seed / "pair_metadata.json").read_text())
     config = metadata["configuration"]
     softening = config["softening"]
-    if metadata["seed"] != SEED or round(100 * softening["magnitude"]) != magnitude:
+    if metadata["seed"] != seed_number or round(100 * softening["magnitude"]) != magnitude:
         raise ValueError(f"Unexpected run metadata in {seed}.")
     phases = list(range(0, config["agent_total_iterations"] + 1, config["spatial_output_interval"]))
     modulus = {
@@ -122,20 +129,20 @@ def encode_boundary(name, seeds, phases, geometry):
     return header, compressed
 
 
-def export(raw_root):
+def export(raw_root, seed_number=SEED):
     from regenerate_6panel_seed_outputs import (
         CLASS_COLORS, STRESS_COLORS, STRESS_GAMMA, STRAIN_COLORS,
     )
 
     all_seeds = {
-        boundary: {m: seed_directory(raw_root, prefix, m) for m in MAGNITUDES}
+        boundary: {m: seed_directory(raw_root, prefix, m, seed_number) for m in MAGNITUDES}
         for boundary, (_, prefix, _) in BOUNDARIES.items()
     }
     initial_seed = all_seeds["fixed_boundary"][MAGNITUDES[0]]
-    phases, modulus = read_config(initial_seed, MAGNITUDES[0])
+    phases, modulus = read_config(initial_seed, MAGNITUDES[0], seed_number)
     for seeds in all_seeds.values():
         for magnitude, seed in seeds.items():
-            if read_config(seed, magnitude) != (phases, modulus):
+            if read_config(seed, magnitude, seed_number) != (phases, modulus):
                 raise ValueError(f"Frame sampling or softening schedule differs in {seed}.")
 
     with np.load(initial_seed / "control/spatial_phase_0000.npz") as initial:
@@ -147,7 +154,7 @@ def export(raw_root):
     )
     manifest = {
         "version": 1,
-        "seed": SEED,
+        "seed": seed_number,
         "phases": phases,
         "levels": MAGNITUDES,
         "branches": BRANCHES,
@@ -167,17 +174,20 @@ def export(raw_root):
         outputs[header["binary"]] = compressed
 
     outputs["manifest.json"] = (json.dumps(manifest, separators=(",", ":"), allow_nan=False) + "\n").encode()
+    destination = seed_destination(seed_number)
     curves = DESTINATION / "curves.json"
     total = sum(len(content) for content in outputs.values()) + (curves.stat().st_size if curves.exists() else 0)
     if total >= 8_000_000:
         raise ValueError(f"Viewer export exceeds the size limit at {total:,} bytes.")
-    DESTINATION.mkdir(parents=True, exist_ok=True)
+    destination.mkdir(parents=True, exist_ok=True)
     for name, content in outputs.items():
-        (DESTINATION / name).write_bytes(content)
-        print(f"site/media/viewer/{name}  {len(content):,} bytes")
+        (destination / name).write_bytes(content)
+        print(f"{destination.relative_to(ROOT)}/{name}  {len(content):,} bytes")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-root", type=Path, required=True, help="Read-only experiment_results directory")
-    export(parser.parse_args().raw_root)
+    parser.add_argument("--seed", type=int, default=SEED, help="Seed to export (default: the paper seed)")
+    arguments = parser.parse_args()
+    export(arguments.raw_root, arguments.seed)

@@ -1,4 +1,4 @@
-# Soft fibroblastic foci in a spring model
+# A computational model of soft fibroblastic foci in lung fibrosis
 
 Interactive companion to an article in preparation on the transient soft phase of fibroblastic foci in progressive pulmonary fibrosis. Fibroblastic foci are first rich in soft matrix and later become rich in collagen and stiffen. The article asks how this transient soft phase changes the architecture of the surrounding alveoli, using a two-dimensional spring model in which each hexagon is one alveolus and each wall is a spring.
 

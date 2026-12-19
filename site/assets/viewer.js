@@ -431,7 +431,7 @@
 
   async function startHistology(manifest, loadBoundary, render) {
     await paintSnapshots(histology, manifest, loadBoundary, render);
-    classLegend(histology.querySelector("[data-histology-legend]"), manifest.classes);
+    histology.querySelectorAll("[data-histology-legend]").forEach(target => classLegend(target, manifest.classes));
     histology.querySelector("[data-histology-status]").textContent = "";
   }
 

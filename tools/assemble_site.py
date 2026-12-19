@@ -46,7 +46,7 @@ def site_bar(root):
     return (
         '<header class="site-bar"><div class="site-bar-inner">'
         f'<a class="site-bar-brand" href="{root}"><img src="{root}media/logo/softened-wall.svg" width="26" height="26" alt="">'
-        '<span>Soft fibroblastic foci in a spring model</span></a>'
+        '<span>A computational model of soft fibroblastic foci in lung fibrosis</span></a>'
         f'<nav aria-label="Main navigation">{nav}</nav></div></header>'
     )
 

@@ -2,6 +2,8 @@
 
 Each notebook rebuilds one figure or table from the bundled data. Code is hidden under **Show code**.
 
+The full equations and parameter values are given in Appendix A of the article. Switches in each notebook can rerun the simulations instead.
+
 ```{raw} html
 <div class="repro-grid">
   <a class="repro-card" href="demos/Fig1.html">

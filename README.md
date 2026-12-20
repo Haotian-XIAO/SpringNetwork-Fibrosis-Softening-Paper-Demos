@@ -1,6 +1,6 @@
 # A computational model of soft fibroblastic foci in lung fibrosis
 
-Interactive companion to an article in preparation on the transient soft phase of fibroblastic foci in progressive pulmonary fibrosis. Fibroblastic foci are first rich in soft matrix and later become rich in collagen and stiffen. The article asks how this transient soft phase changes the architecture of the surrounding alveoli, using a two-dimensional spring model in which each hexagon is one alveolus and each wall is a spring.
+Interactive companion to an article in preparation on the transient soft phase of fibroblastic foci in progressive pulmonary fibrosis. Early fibroblastic foci are rich in proteoglycans and may be soft for a while. Later foci are rich in collagen and stiff. The article asks how this transient soft phase changes the architecture of the surrounding alveoli, using a two-dimensional spring model in which each hexagon is one alveolus and each wall is a spring.
 
 - [Watch the remodelling](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/remodelling.html) at four softening strengths.
 - [Follow alveoli over time](https://haotian-xiao.github.io/SpringNetwork-Fibrosis-Softening-Paper-Demos/tracking.html) in both runs at 75% softening.
@@ -51,7 +51,7 @@ New simulations use Spring-model at commit `463a996e27cd4b33eb37bac8034f1665d721
 
 ### Reproducibility of new simulations
 
-The figures and tables use the production data. Reruns of seed 1001 at the pinned commit match the fixed-boundary production runs to rounding precision for the first 25 phases. The run without softening also matches to rounding precision when a constant force is applied to the outer edge. Under that same force, the run with softening starts to differ at phase 2. By phase 25 the largest difference in node position was about 0.002 model length units. The production runs used a different NumPy build. The cause of the difference has not been confirmed.
+The figures and tables use the production data. Reruns of seed 1001 at the pinned commit match the fixed-boundary production runs to rounding precision for the first 25 phases. The run without softening also matches to rounding precision when a constant force is applied to the outer edge. Under that same force, the run with softening starts to differ at phase 2. By phase 25 the largest difference in node position was about 0.002 model length units. The production runs used a different NumPy build. A full rerun of seed 1001 with fixed boundaries and 75% softening gave the same class for every alveolus at every 25th phase, and the area of any single alveolus differed by at most 1.6%.
 
 Fetch the model from the repository root with this command before turning on `do_simulate`. The helper checks out the pinned revision in `external/Spring-model/`. Use `SPRING_MODEL_PATH` or set `model_path` in the Parameters cell to use an existing source snapshot. The helper checks the Python source against the expected hash before making the model available to import.
 
